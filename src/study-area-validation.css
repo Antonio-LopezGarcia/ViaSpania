@@ -1,4 +1,4 @@
-.study-area-error{margin:0 0 12px;padding:12px;border:1px solid #d7846b;border-radius:8px;background:#36221e;color:#ffe0d5;font-size:12px;line-height:1.5;max-height:180px;overflow:auto}
+.study-area-error{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:10px 10px 10px 12px;border:1px solid #d7846b;border-radius:8px;background:#36221e;color:#ffe0d5;font-size:12px;line-height:1.5;max-height:180px;overflow:auto}.study-area-error>span{flex:1;min-width:0}.study-area-error>button{flex:none;border:0;background:transparent;color:inherit;font:inherit;font-size:18px;line-height:1;cursor:pointer}
 .comparison-model-disclosure{margin:10px 0;border:1px solid #35433c;border-radius:8px;background:#151e1a}
 .comparison-model-disclosure summary{cursor:pointer;padding:10px;color:#dce7df;font-size:12px}
 .comparison-model-disclosure .comparison-route-profiles{margin:0;padding:10px;border-top:1px solid #35433c}

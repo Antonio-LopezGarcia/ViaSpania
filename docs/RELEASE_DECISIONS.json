@@ -39,10 +39,16 @@
           "basis": "Cierre residual PB-2 para el runtime macOS ARM64 exacto: revisión de fuentes 1.22.2 y adenda 0.3.0 que verifica el único Mach-O añadido y la identidad sin cambios de la cadena libgdal → libpq → Kerberos. Avisos conservados; reapertura automática si cambia el inventario nativo."
         },
         {
-          "document": "docs/native-evidence/REVIEW.json"
+          "document": "docs/native-evidence/REVIEW.json",
+          "sha256": "2907df0fe9b443d0a934da4518e34fbc0e2a140b735f6a8bdc0669cc58a6380b"
         },
         {
           "document": "docs/native-evidence/GDAL_CLI_ADDITION_0.3.0.json"
+        },
+        {
+          "document": "docs/native-evidence/REVIEW_1.0.1.json",
+          "sha256": "edd45259e39aeb81d5563202edecb831dd0f6691ab9662a06718ea565cc369d6",
+          "basis": "Revisión técnica del runtime macOS ARM64 1.0.1: 197 archivos/85 componentes, seis fuentes cambiadas con hash y licencia declarada, ocho dylibs con UUID coincidente tras relocalización; no afirma reproducibilidad bit a bit ni constituye dictamen jurídico."
         }
       ]
     },
@@ -58,7 +64,8 @@
         },
         {
           "document": "docs/data-evidence/REVIEW.json",
-          "sha256": "631306c639765d763f7892a9931817ecf3a9b9fe85c0bb6178a64563f7f9f9cc"
+          "sha256": "1ff848cf5415516dce6d91f8e5557714946f0409180932c29c84d5bf47b0364f",
+          "basis": "Recierre técnico 1.0.1: 626/626 hashes de datos idénticos al snapshot 0.5.0; implementación de procedencia, WCS e informes/exportaciones revisada; datos importados sin origen siguen REQUIERE REVISIÓN."
         },
         {
           "document": "docs/PROJ_DB_REVIEW.md"
@@ -66,6 +73,11 @@
         {
           "document": "docs/data-evidence/REVIEW_0.2.3.json",
           "sha256": "8fd515c36abd2faaa70a2b9d043402b16191e910b25b617ea010b1dd8029bd5a"
+        },
+        {
+          "document": "docs/data-evidence/REVIEW_1.0.1.json",
+          "sha256": "00241b2504aac0a90e5d2cab90d1edc038e500ba292449fd4b383de84677023c",
+          "basis": "Alcance y hallazgos concretos del recierre técnico de datos, procedencia y exportación de 1.0.1."
         }
       ]
     },

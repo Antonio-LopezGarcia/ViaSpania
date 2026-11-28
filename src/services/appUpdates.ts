@@ -31,7 +31,14 @@ export function supportsCurrentPlatform(release: GitHubRelease, platform = BUILD
 }
 
 export async function findAppUpdate(fetcher: typeof fetch = fetch): Promise<GitHubRelease | null> {
-  const response = await fetcher(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12_000);
+  let response: Response;
+  try {
+    response = await fetcher(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' }, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
   if (!response.ok) throw new Error(`GitHub: ${response.status}`);
   const releases = await response.json() as GitHubRelease[];
   if (!Array.isArray(releases)) throw new Error('Respuesta no válida de GitHub.');

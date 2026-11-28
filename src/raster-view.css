@@ -103,6 +103,10 @@
 .analysis-settings label { display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:7px;color:#aab6ae;font-size:10px; }
 .analysis-settings select { grid-column:1/-1; }
 .analysis-settings input { width:72px;padding:7px;background:#17201c;color:#fff;border:1px solid #35433c;border-radius:7px; }
+.isochrone-settings label:not(.check) { grid-template-columns:minmax(0,1fr) 92px 48px; }
+.isochrone-settings label:not(.check) input { box-sizing:border-box;width:100%; }
+.isochrone-settings label.check { grid-template-columns:auto minmax(0,1fr);gap:6px; }
+.isochrone-settings label.check input { width:auto;margin:0; }
 .analysis-output { margin-top:10px; }
 .sequential-output .result-compact{padding:9px 10px;font-size:10px;line-height:1.35}
 .sequential-output .result-compact>b{font-size:11px;font-weight:600;letter-spacing:0}

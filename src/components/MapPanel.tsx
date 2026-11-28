@@ -52,7 +52,7 @@ import {builtInMapAttribution} from '../core/mapSources';
 import { fetchVectorTile } from '../services/native';
 import { createExternalMapSource } from '../services/externalMapLayers';
 import type { ExternalMapLayer } from '../core/externalMapLayers';
-import { COPERNICUS_VHR_2021_LAYER, COPERNICUS_VHR_2021_WMS } from '../services/ogc';
+import { COPERNICUS_VHR_2021_LAYER, COPERNICUS_VHR_2021_WMS, EOX_S2CLOUDLESS_2016_XYZ } from '../services/ogc';
 import 'ol/ol.css';
 
 export interface SharedMapView {
@@ -72,7 +72,7 @@ interface MapPanelProps {
   kind: 'osm' | 'pnoa' | 'historical';
   expanded?: boolean;
   navigationLayer?: 'osm' | 'opentopomap' | 'ign-topographic';
-  orthophotoLayer?: 'pnoa' | 'ign-lidar' | 'copernicus-vhr-2021';
+  orthophotoLayer?: 'pnoa' | 'ign-lidar' | 'copernicus-vhr-2021' | 'eox-s2cloudless-2016' | 'esri-world-imagery' | 'osm' | 'opentopomap' | 'ign-topographic';
   historicalLayer?: 'osm' | 'opentopomap' | 'ign-topographic' | 'ign-lidar' | 'MTN50' | 'MTN25' | 'catastrones' | 'Minutas' | 'AMS_1956-1957' | 'Interministerial_1973-1986';
   viewState: SharedMapView;
   onViewChange: (view: SharedMapView) => void;
@@ -277,6 +277,9 @@ export function MapPanel(props: MapPanelProps) {
             attributions: builtInMapAttribution('ign-topographic'),
           })
         : new OSM({ attributions: builtInMapAttribution('osm') })
+      : kind === 'pnoa' && propsRef.current.orthophotoLayer === 'osm' ? new OSM({crossOrigin:'anonymous',attributions:builtInMapAttribution('osm')})
+      : kind === 'pnoa' && propsRef.current.orthophotoLayer === 'opentopomap' ? new XYZ({url:'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',crossOrigin:'anonymous',attributions:builtInMapAttribution('opentopomap')})
+      : kind === 'pnoa' && propsRef.current.orthophotoLayer === 'ign-topographic' ? new WMTS({url:'https://www.ign.es/wmts/mapa-raster',layer:'MTN',matrixSet:'GoogleMapsCompatible',format:'image/jpeg',projection:'EPSG:3857',tileGrid:new WMTSTileGrid({origin:[-20037508.342789244,20037508.342789244],resolutions:pnoaRes,matrixIds:ids}),style:'default',crossOrigin:'anonymous',attributions:builtInMapAttribution('ign-topographic')})
       : kind === 'pnoa' && propsRef.current.orthophotoLayer === 'ign-lidar' ? createLidarMapSource()
       : kind === 'pnoa' && propsRef.current.orthophotoLayer === 'copernicus-vhr-2021' ? new TileWMS({
           url: COPERNICUS_VHR_2021_WMS,
@@ -285,6 +288,8 @@ export function MapPanel(props: MapPanelProps) {
           crossOrigin: 'anonymous',
           attributions: builtInMapAttribution('copernicus-vhr-2021'),
         })
+      : kind === 'pnoa' && propsRef.current.orthophotoLayer === 'eox-s2cloudless-2016' ? new XYZ({url:EOX_S2CLOUDLESS_2016_XYZ,crossOrigin:'anonymous',maxZoom:14,attributions:builtInMapAttribution('eox-s2cloudless-2016')})
+      : kind === 'pnoa' && propsRef.current.orthophotoLayer === 'esri-world-imagery' ? new XYZ({url:'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',crossOrigin:'anonymous',attributions:builtInMapAttribution('esri-world-imagery')})
       : kind === 'pnoa' ? new WMTS({
           url: 'https://www.ign.es/wmts/pnoa-ma',
           layer: 'OI.OrthoimageCoverage',
@@ -385,9 +390,10 @@ export function MapPanel(props: MapPanelProps) {
     const locationLayer=new VectorLayer({source:locationSourceRef.current,zIndex:25,style:feature=>feature.getGeometry()?.getType()==='Circle'?new Style({fill:new Fill({color:'rgba(60,150,255,.16)'}),stroke:new Stroke({color:'rgba(90,180,255,.8)',width:2})}):new Style({image:new CircleStyle({radius:7,fill:new Fill({color:'#168cff'}),stroke:new Stroke({color:'#fff',width:3})})})});
     const selectionMarkerLayer=new VectorLayer({source:selectionMarkerSourceRef.current,zIndex:30,style:selectionMarkerStyle()});
     const isochroneSurfaceLayer=propsRef.current.isochroneSurface?new ImageLayer({source:new ImageStatic({url:propsRef.current.isochroneSurface.imageUrl,imageExtent:transformExtent(propsRef.current.isochroneSurface.extent,'EPSG:4326','EPSG:3857'),projection:'EPSG:3857'}),opacity:propsRef.current.isochroneSurface.opacity,zIndex:16}):null;
+    const baseLayers=[new TileLayer({source})];
     const map = new Map({
       target: host.current,
-      layers: [new TileLayer({ source }), ...referenceLayers, areaLayer, ...(isochroneSurfaceLayer?[isochroneSurfaceLayer]:[]), isochroneLayer, routeLayer, oceanLayer, approximationLayer, measurementLayer, barrierLayer, facilitatorLayer, pointLayer,locationLayer,new VectorLayer({source:placeMarkerSourceRef.current,zIndex:29,style:placeMarkerStyle()}),selectionMarkerLayer],
+      layers: [...baseLayers, ...referenceLayers, areaLayer, ...(isochroneSurfaceLayer?[isochroneSurfaceLayer]:[]), isochroneLayer, routeLayer, oceanLayer, approximationLayer, measurementLayer, barrierLayer, facilitatorLayer, pointLayer,locationLayer,new VectorLayer({source:placeMarkerSourceRef.current,zIndex:29,style:placeMarkerStyle()}),selectionMarkerLayer],
       view: new View({ center: viewState.center, resolution: viewState.resolution, rotation: viewState.rotation }),
       controls: [new Attribution({collapsible:false}), ...(loadAppSettings().showScales ? [new ScaleLine()] : [])],
     });

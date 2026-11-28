@@ -49,6 +49,7 @@ Geospatial runtime: GDAL (MIT/X), PROJ (MIT) and the target-specific shared libr
 Data and services:
 GeoNames — © GeoNames, CC BY 4.0 — https://www.geonames.org/export/
 OpenStreetMap — © OpenStreetMap contributors, ODbL 1.0 — https://www.openstreetmap.org/copyright
+Esri World Imagery — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Imagery sources and acquisition dates vary by location — https://www.esri.com/en-us/legal/terms/full-master-agreement
 IGN/CNIG — © Instituto Geográfico Nacional de España, IGN terms compatible with CC BY 4.0 — https://www.ign.es/web/ign/portal/politica-datos
 Copernicus VHR 2021 — European Union's Copernicus Land Monitoring Service information — https://land.copernicus.eu/en/data-policy
 Copernicus DEM GLO-30 adapted output — Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.

@@ -163,6 +163,8 @@ struct RouteRequest {
     rank_penalized_cells: Vec<usize>,
     #[serde(default = "default_rank_penalty")]
     rank_penalty: f64,
+    #[serde(default = "default_terrain_multiplier")]
+    terrain_multiplier: f64,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -216,6 +218,10 @@ fn default_route_cells() -> usize {
 fn default_rank_penalty() -> f64 {
     1.0
 }
+fn default_terrain_multiplier() -> f64 { 1.0 }
+fn terrain_factor_applies(model: &str, ic_context: &str) -> bool {
+    !matches!(model, "tobler-off" | "alberti") && !(model == "irmischer-clarke" && ic_context == "off-path")
+}
 
 fn ranked_edge_multiplier(from_penalized: bool, to_penalized: bool, penalty: f64) -> f64 {
     if from_penalized || to_penalized { 1.0 / penalty } else { 1.0 }
@@ -263,6 +269,8 @@ struct IsochroneRequest {
     ic_sex: String,
     #[serde(default = "default_ic_context")]
     ic_context: String,
+    #[serde(default = "default_terrain_multiplier")]
+    terrain_multiplier: f64,
     #[serde(default = "default_route_cells")]
     max_cells: usize,
     interval: f64,
@@ -2318,7 +2326,7 @@ fn calculate_route_from_path(
                 &request.model,
                 horizontal,
                 (elevation - elevations[position]) as f64,
-                penalties[position].max(penalties[next]),
+                penalties[position].max(penalties[next]) * if terrain_factor_applies(&request.model, &request.ic_context) { request.terrain_multiplier.clamp(1.0, 5.0) } else { 1.0 },
                 request.critical_slope_percent,
                 request.ardigo_speed_ms,
                 &request.ic_sex,
@@ -2380,7 +2388,7 @@ fn calculate_route_from_path(
             &request.model,
             (step_x_m * dx).hypot(step_y_m * dy),
             rise,
-            penalties[a].max(penalties[b]),
+            penalties[a].max(penalties[b]) * if terrain_factor_applies(&request.model, &request.ic_context) { request.terrain_multiplier.clamp(1.0, 5.0) } else { 1.0 },
             request.critical_slope_percent,
             request.ardigo_speed_ms,
             &request.ic_sex,
@@ -2504,6 +2512,7 @@ fn calculate_isochrones_from_path(
         max_cells: request.max_cells.min(MAX_ANALYSIS_CELLS),
         rank_penalized_cells: Vec::new(),
         rank_penalty: 1.0,
+        terrain_multiplier: request.terrain_multiplier.clamp(1.0, 5.0),
     };
     let (surface, reused) = prepared_surface(&raster, &route_request, cache)?;
     let cells = surface.width * surface.height;
@@ -3634,6 +3643,7 @@ fn topographic_surface(
         max_cells: max_cells.min(MAX_ANALYSIS_CELLS),
         rank_penalized_cells: vec![],
         rank_penalty: 1.0,
+        terrain_multiplier: 1.0,
     };
     prepared_surface(raster, &request, cache)
 }
@@ -3939,7 +3949,7 @@ pub fn run() {
         .manage(IsochroneState::default())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
-            open_releases_page,
+            open_downloads_page,
             open_credits_resource,
             gazetteer::geonames_search,gazetteer::project_coordinate,
             native_status,
@@ -3983,8 +3993,8 @@ pub fn run() {
 }
 
 #[tauri::command]
-fn open_releases_page() -> Result<(), String> {
-    let url = "https://github.com/traxtiber/ViaSpania/releases";
+fn open_downloads_page() -> Result<(), String> {
+    let url = "https://viaspania.ugr.es/#descargas";
     #[cfg(target_os = "macos")]
     let result = Command::new("open").arg(url).spawn();
     #[cfg(target_os = "windows")]
@@ -4137,7 +4147,7 @@ fn legacy_lcp_distances_for_test(
 
     fn grid_route_request(width: usize, height: usize) -> RouteRequest {
         let endpoints = transform_points(&[[500002.5,4499997.5],[500000.0+(width as f64-0.5)*5.0,4500000.0-(height as f64-0.5)*5.0]],"EPSG:25830","EPSG:4326").unwrap();
-        RouteRequest {raster_path:String::new(), start:endpoints[0],end:endpoints[1],model:"tobler".into(),barriers:vec![],corridors:vec![],crossings:vec![],points_of_interest:vec![],connectivity:8,critical_slope_percent:10.0,ardigo_speed_ms:1.2,ic_sex:"male".into(),ic_context:"paths".into(),max_cells:MAX_ROUTE_CELLS,rank_penalized_cells:vec![],rank_penalty:1.0}
+        RouteRequest {raster_path:String::new(), start:endpoints[0],end:endpoints[1],model:"tobler".into(),barriers:vec![],corridors:vec![],crossings:vec![],points_of_interest:vec![],connectivity:8,critical_slope_percent:10.0,ardigo_speed_ms:1.2,ic_sex:"male".into(),ic_context:"paths".into(),max_cells:MAX_ROUTE_CELLS,rank_penalized_cells:vec![],rank_penalty:1.0,terrain_multiplier:1.0}
     }
 
     #[test]
@@ -4159,6 +4169,12 @@ fn legacy_lcp_distances_for_test(
             assert_eq!(surface.pixel_x,5.0);
             assert_eq!(surface.pixel_y,-5.0);
         }
+        request.connectivity=8;
+        request.terrain_multiplier=1.0;
+        let baseline=calculate_route_from_path(input.clone(),request.clone(),&cache).unwrap();
+        request.terrain_multiplier=1.67;
+        let harder=calculate_route_from_path(input.clone(),request.clone(),&cache).unwrap();
+        assert!((harder.cost/baseline.cost-1.67).abs()<1e-8);
         request.max_cells=100_000;
         assert!(calculate_route_from_path(input,request,&cache).err().unwrap().to_string().contains("100000"));
         std::fs::remove_dir_all(directory).unwrap();
@@ -4305,7 +4321,7 @@ fn legacy_lcp_distances_for_test(
         let (from_end,_)=legacy_lcp_distances_for_test(&surface,width*height-1,&request,false).unwrap();
         let expected:Vec<f64>=forward.iter().zip(from_end).map(|(a,b)|a.min(b)).collect();
         let maximum=expected.iter().copied().fold(0.0,f64::max);
-        let isochrones=calculate_isochrones_from_path(input,IsochroneRequest{raster_path:String::new(),origins:vec![request.start,request.end],model:request.model,barriers:vec![],corridors:vec![],crossings:vec![],points_of_interest:vec![],connectivity:8,critical_slope_percent:10.0,ardigo_speed_ms:1.2,ic_sex:"male".into(),ic_context:"paths".into(),max_cells:MAX_ANALYSIS_CELLS,interval:maximum/3.0,max_levels:2},&cache,None).unwrap();
+        let isochrones=calculate_isochrones_from_path(input,IsochroneRequest{raster_path:String::new(),origins:vec![request.start,request.end],model:request.model,barriers:vec![],corridors:vec![],crossings:vec![],points_of_interest:vec![],connectivity:8,critical_slope_percent:10.0,ardigo_speed_ms:1.2,ic_sex:"male".into(),ic_context:"paths".into(),terrain_multiplier:1.0,max_cells:MAX_ANALYSIS_CELLS,interval:maximum/3.0,max_levels:2},&cache,None).unwrap();
         assert_eq!(isochrones.reachable_cells,width*height);
         assert_eq!(isochrones.max_cost,maximum);
         assert_eq!(isochrones.surface_values,expected.into_iter().map(|v|v as f32).collect::<Vec<_>>());
@@ -4367,7 +4383,7 @@ fn legacy_lcp_distances_for_test(
         let request=grid_route_request(width,height);
         let cache=SurfaceCache::default();
         let time=std::time::Instant::now();
-        let isochrones=calculate_isochrones_from_path(input.clone(),IsochroneRequest{raster_path:String::new(),origins:vec![request.start],model:"tobler".into(),barriers:vec![],corridors:vec![],crossings:vec![],points_of_interest:vec![],connectivity:8,critical_slope_percent:10.0,ardigo_speed_ms:1.2,ic_sex:"male".into(),ic_context:"paths".into(),max_cells:MAX_ANALYSIS_CELLS,interval:15000.0,max_levels:2},&cache,None).unwrap();
+        let isochrones=calculate_isochrones_from_path(input.clone(),IsochroneRequest{raster_path:String::new(),origins:vec![request.start],model:"tobler".into(),barriers:vec![],corridors:vec![],crossings:vec![],points_of_interest:vec![],connectivity:8,critical_slope_percent:10.0,ardigo_speed_ms:1.2,ic_sex:"male".into(),ic_context:"paths".into(),terrain_multiplier:1.0,max_cells:MAX_ANALYSIS_CELLS,interval:15000.0,max_levels:2},&cache,None).unwrap();
         assert_eq!(isochrones.reachable_cells,width*height);
         assert!(!isochrones.lines.is_empty());
         println!("Isócronas: {} celdas accesibles, {} segmentos, {:?}",isochrones.reachable_cells,isochrones.lines.len(),time.elapsed());
@@ -4655,6 +4671,7 @@ fn legacy_lcp_distances_for_test(
             max_cells: MAX_ROUTE_CELLS,
             rank_penalized_cells: Vec::new(),
             rank_penalty: 1.0,
+        terrain_multiplier: 1.0,
         };
         let result = calculate_route_from_path(PathBuf::from(&path), request.clone(), &cache)
             .expect("ruta sobre el GeoTIFF real");
@@ -4688,6 +4705,7 @@ fn legacy_lcp_distances_for_test(
                 ardigo_speed_ms: 1.2,
                 ic_sex: "male".into(),
                 ic_context: "paths".into(),
+                terrain_multiplier: 1.0,
                 max_cells: MAX_ROUTE_CELLS,
                 interval: 300.0,
                 max_levels: 5,
@@ -4730,6 +4748,7 @@ fn legacy_lcp_distances_for_test(
             max_cells: MAX_ROUTE_CELLS,
             rank_penalized_cells: Vec::new(),
             rank_penalty: 1.0,
+        terrain_multiplier: 1.0,
         };
         let key = surface_cache_key(&path, &request).expect("clave base");
         let mut changed = request.clone();
@@ -4892,6 +4911,7 @@ fn legacy_lcp_distances_for_test(
                     model: "tobler".into(), barriers: vec![], corridors: vec![], crossings: vec![],
                     points_of_interest: vec![], connectivity, critical_slope_percent: 20.0,
                     ardigo_speed_ms: 1.0, ic_sex:"male".into(),ic_context:"paths".into(), max_cells: 81, rank_penalized_cells: vec![], rank_penalty: 1.0,
+        terrain_multiplier: 1.0,
                 };
                 let start = 4 * 9 + 1;
                 let end = 4 * 9 + 7;
@@ -4985,6 +5005,18 @@ fn legacy_lcp_distances_for_test(
             .unwrap()
             .0;
         assert_ne!(pandolf_up, pandolf_down);
+    }
+
+    #[test]
+    fn terrain_factor_scales_supported_route_profiles_only() {
+        let base=transition_cost("tobler",20.0,2.0,1.0,10.0,1.2,"male","paths").unwrap().0;
+        let harder=transition_cost("tobler",20.0,2.0,1.67,10.0,1.2,"male","paths").unwrap().0;
+        assert!((harder/base-1.67).abs()<1e-10);
+        assert!(!terrain_factor_applies("tobler-off", "paths"));
+        assert!(!terrain_factor_applies("alberti", "paths"));
+        assert!(!terrain_factor_applies("irmischer-clarke", "off-path"));
+        assert!(terrain_factor_applies("irmischer-clarke", "paths"));
+        assert!(terrain_factor_applies("pandolf", "paths"));
     }
 
     #[test]

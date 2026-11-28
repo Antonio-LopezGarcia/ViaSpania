@@ -2,6 +2,8 @@ import {setLanguage as applyLanguage, translateText, type AppLanguage} from '../
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { AppSettings } from '../core/appSettings';
 import { BUILD_INFO } from '../core/buildInfo';
+import { findAppUpdate } from '../services/appUpdates';
+import { invoke } from '@tauri-apps/api/core';
 import '../exchange-export.css';
 import '../welcome.css';
 
@@ -15,6 +17,9 @@ export function WelcomeDialog({settings,onSave,onStartTutorial}:{settings:AppSet
   const [firstRun]=useState(()=>settings.firstRunCompleted!==true);
   const [language,setLanguage]=useState<AppLanguage>(settings.language??'es');
   const [startTutorial,setStartTutorial]=useState(settings.tutorialEnabled);
+  const [checkUpdates,setCheckUpdates]=useState(settings.checkUpdatesOnStartup??false);
+  const [checkingUpdate,setCheckingUpdate]=useState(false),[availableVersion,setAvailableVersion]=useState(''),[updateError,setUpdateError]=useState(false);
+  const [startupElapsed,setStartupElapsed]=useState(false);
   const [error,setError]=useState(false);
   const dialogRef=useRef<HTMLDialogElement>(null),en=language==='en';
   useLayoutEffect(()=>{
@@ -23,18 +28,25 @@ export function WelcomeDialog({settings,onSave,onStartTutorial}:{settings:AppSet
     dialog.showModal();
     return()=>dialog.close();
   },[open]);
-  const finish=()=>{
+  const finish=(force=false)=>{
+    if(!force&&(checkingUpdate||availableVersion))return;
     if(!firstRun){setOpen(false);return}
-    try{onSave({...settings,language,tutorialEnabled:startTutorial,firstRunCompleted:true})}
+    try{onSave({...settings,language,tutorialEnabled:startTutorial,checkUpdatesOnStartup:checkUpdates,firstRunCompleted:true})}
     catch{setError(true);return}
     setOpen(false);
     if(startTutorial)onStartTutorial();
   };
+  useEffect(()=>{
+    if(!open||!checkUpdates){setCheckingUpdate(false);return}
+    let active=true;setCheckingUpdate(true);setAvailableVersion('');setUpdateError(false);
+    void findAppUpdate().then(release=>{if(!active)return;if(release)setAvailableVersion(release.tag_name);return release}).catch(()=>{if(active)setUpdateError(true);return null}).then(release=>{if(!active)return;setCheckingUpdate(false);if(startupElapsed&&!release)finishRef.current(true)});
+    return()=>{active=false};
+  },[open,checkUpdates]);
   const finishRef=useRef(finish);
   useLayoutEffect(()=>{finishRef.current=finish});
   useEffect(()=>{
     if(!open)return;
-    const timer=window.setTimeout(()=>finishRef.current(),WELCOME_DURATION_MS);
+    const timer=window.setTimeout(()=>{setStartupElapsed(true);if(!availableVersion)finishRef.current(true)},WELCOME_DURATION_MS);
     return()=>window.clearTimeout(timer);
   },[open]);
   if(!open)return null;
@@ -45,7 +57,11 @@ export function WelcomeDialog({settings,onSave,onStartTutorial}:{settings:AppSet
       <p>{en?'Version':translateText('Versión',language)} {BUILD_INFO.version}</p>
       <p>Copyright © 2026 Antonio López García, Universidad de Granada</p>
       {firstRun&&<><label>{translateText('Idioma / Language',language)}<select autoFocus value={language} onChange={event=>{const selected=event.target.value as AppLanguage;setLanguage(selected);applyLanguage(selected)}}><option value="es">Español</option><option value="en">English</option><option value="it">Italiano</option></select></label>
-      <label className="check"><input type="checkbox" checked={startTutorial} onChange={event=>setStartTutorial(event.target.checked)}/>{en?'Start the tutorial':translateText('Iniciar el tutorial',language)}</label></>}
+      <label className="check"><input type="checkbox" checked={startTutorial} onChange={event=>setStartTutorial(event.target.checked)}/>{en?'Start the tutorial':translateText('Iniciar el tutorial',language)}</label>
+      <label className="check"><input type="checkbox" checked={checkUpdates} onChange={event=>setCheckUpdates(event.target.checked)}/>{translateText('Buscar actualizaciones al iniciar ViaSpania',language)}</label></>}
+      {checkingUpdate&&<p role="status">{translateText('Comprobando actualizaciones…',language)}</p>}
+      {updateError&&<p role="status">{translateText('No se pudo comprobar si hay actualizaciones. Compruebe su conexión e inténtelo de nuevo.',language)}</p>}
+      {availableVersion&&<div role="alert"><p>{translateText('Hay una versión más reciente compatible con este equipo.',language)} {translateText('Versión disponible',language)}: {availableVersion}</p><button type="button" onClick={()=>void invoke('open_downloads_page').catch(()=>setUpdateError(true))}>{translateText('Ir a la página de descargas',language)}</button><button type="button" onClick={()=>finish(true)}>{translateText('Continuar sin actualizar',language)}</button></div>}
       {!error&&<svg className="welcome-loading" viewBox="0 0 496 72" role="progressbar" aria-label={en?'Starting ViaSpania':translateText('Iniciando ViaSpania',language)}>
         <defs><mask id={progressMaskId} maskUnits="userSpaceOnUse" x="0" y="0" width="496" height="72">
           <path className="welcome-loading-reveal" d={LOADING_PATH} pathLength="100" style={{animationDuration:`${WELCOME_ROUTE_DURATION_MS}ms`}}/>
@@ -58,6 +74,6 @@ export function WelcomeDialog({settings,onSave,onStartTutorial}:{settings:AppSet
       </svg>}
       {error&&<p role="alert">{translateText('No se pudieron guardar las preferencias. Vuelva a intentarlo.',language)}{en?' / Preferences could not be saved. Please try again.':translateText('',language)}</p>}
     </div>
-    {firstRun&&<footer><button className="primary" onClick={finish}>{en?'Continue':translateText('Continuar',language)}</button></footer>}
+    {firstRun&&<footer><button className="primary" onClick={()=>finish(true)}>{en?'Continue':translateText('Continuar',language)}</button></footer>}
   </dialog>;
 }

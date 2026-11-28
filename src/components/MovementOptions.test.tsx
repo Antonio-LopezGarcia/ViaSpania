@@ -16,6 +16,32 @@ it('ofrece todos los perfiles y las tres conectividades en el panel',()=>{
  fireEvent.click(screen.getByLabelText('Calcular rutas subóptimas'));
  expect(defaults.onRankEnabled).toHaveBeenCalledWith(true);
 });
+it('abre la ayuda contextual de alternativas en el modo correspondiente',()=>{
+ const {rerender}=render(<MovementOptions {...defaults} alternativesHelpMode="ruta"/>);
+ fireEvent.click(screen.getByRole('button',{name:'Ayuda sobre rutas subóptimas'}));
+ expect(screen.getByRole('heading',{name:'Rutas subóptimas'})).toBeTruthy();
+ expect(screen.getByText(/otros recorridos posibles entre los puntos/)).toBeTruthy();
+ expect(screen.queryByText(/Interpretación responsable|Parámetros que puede modificar/)).toBeNull();
+ expect(screen.queryByText('Ayuda contextual de cálculos')).toBeNull();
+ expect(screen.getByRole('img',{name:'Esquema de la ruta de menor coste y una alternativa'})).toBeTruthy();
+ expect(screen.getByText(/se penalizan las celdas ya recorridas para explorar un trazado distinto/)).toBeTruthy();
+ expect(screen.getByText(/multiplican su coste por 10 \(baja\), 33,3 \(media\) o 100 \(alta\)/)).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'Cerrar ayuda de cálculos'}));
+ rerender(<MovementOptions {...defaults} alternativesHelpMode="multirruta"/>);
+ fireEvent.click(screen.getByRole('button',{name:'Ayuda sobre rutas subóptimas'}));
+ expect(screen.getByRole('heading',{name:'Rutas subóptimas'})).toBeTruthy();
+ expect(screen.getByText(/recorrer los puntos en el orden indicado/)).toBeTruthy();
+});
+it('muestra diagramas con 4, 8 y 16 conexiones desde la celda central',()=>{
+ const {container}=render(<MovementOptions {...defaults}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Ayuda sobre conectividad'}));
+ expect(screen.getByRole('heading',{name:'Conectividad'})).toBeTruthy();
+ expect(screen.getByText(/cuadrícula que puede contener millones de celdas/)).toBeTruthy();
+ const diagrams=[...container.querySelectorAll('.connectivity-diagram')];
+ expect(diagrams).toHaveLength(3);
+ expect(diagrams.map(diagram=>diagram.querySelectorAll('line').length)).toEqual([4,8,16]);
+ expect(screen.getByText('16 vecinos: añade conexiones extendidas para aumentar las direcciones posibles.')).toBeTruthy();
+});
 it('solo muestra las opciones específicas de Irmischer–Clarke y las oculta al cambiar de perfil',()=>{
  const {rerender}=render(<MovementOptions {...defaults} model="irmischer-clarke"/>);
  expect(screen.getByLabelText('Sexo/modelo')).toBeTruthy();expect(screen.getByLabelText('Contexto de desplazamiento')).toBeTruthy();

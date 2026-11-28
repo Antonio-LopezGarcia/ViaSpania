@@ -5337,9 +5337,9 @@
       "selectedLicense": null
     },
     {
-      "id": "native/brotli-1.2.0",
+      "id": "native/brotli-1.2.1",
       "name": "brotli",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "license": "MIT",
       "selectedLicense": null
     },
@@ -5386,9 +5386,9 @@
       "selectedLicense": null
     },
     {
-      "id": "native/freetype-2.14.3",
+      "id": "native/freetype-2.15.0",
       "name": "freetype",
-      "version": "2.14.3",
+      "version": "2.15.0",
       "license": "FTL",
       "selectedLicense": null
     },
@@ -5505,9 +5505,9 @@
       "selectedLicense": null
     },
     {
-      "id": "native/little-cms2-2.19",
+      "id": "native/little-cms2-2.19.1",
       "name": "little-cms2",
-      "version": "2.19",
+      "version": "2.19.1",
       "license": "MIT",
       "selectedLicense": null
     },
@@ -5526,9 +5526,9 @@
       "selectedLicense": null
     },
     {
-      "id": "native/xz-5.8.3",
+      "id": "native/xz-5.8.4",
       "name": "xz",
-      "version": "5.8.3",
+      "version": "5.8.4",
       "license": "0BSD AND GPL-2.0-or-later",
       "selectedLicense": null
     },
@@ -5589,16 +5589,16 @@
       "selectedLicense": null
     },
     {
-      "id": "native/pcre2-10.47_1",
+      "id": "native/pcre2-10.49",
       "name": "pcre2",
-      "version": "10.47_1",
+      "version": "10.49",
       "license": "BSD-3-Clause",
       "selectedLicense": null
     },
     {
-      "id": "native/libpng-1.6.58",
+      "id": "native/libpng-1.6.59",
       "name": "libpng",
-      "version": "1.6.58",
+      "version": "1.6.59",
       "license": "libpng-2.0",
       "selectedLicense": null
     },
@@ -5778,7 +5778,5 @@
       "selectedLicense": null
     }
   ],
-  "findings": [
-    "REQUIERE REVISIÓN: cambiaron los datos o la implementación respecto al cierre de datos/exportaciones."
-  ]
+  "findings": []
 }

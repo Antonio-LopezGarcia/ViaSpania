@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "candidate": "ViaSpania 1.0.1 macOS ARM64",
+  "date": "2026-11-10",
+  "reviewType": "Revisión técnica de cambios de datos, procedencia y exportación; no es dictamen jurídico.",
+  "datasetIntegrity": {
+    "reviewedFiles": 626,
+    "changedHashes": 0,
+    "basis": "Los hashes actuales del inventario geoespacial de publicación coinciden con los 626 hashes del expediente 0.5.0; comprobación estricta del inventario de datos."
+  },
+  "implementationScope": {
+    "reviewedPaths": 254,
+    "focus": [
+      "src/core/resultProvenance.ts",
+      "src/core/resultExports.ts",
+      "src/services/exports.ts",
+      "src/services/report.ts",
+      "src-tauri/src/mdt_download.rs",
+      "src-tauri/src/wcs_relay.rs",
+      "src/core/elementImports.ts",
+      "src-tauri/src/lib.rs"
+    ],
+    "findings": [
+      "La exportación de elementos de proyecto incorpora las rutas de aproximación en GeoJSON/GeoPackage y las máscaras marítimas como geometrías derivadas de barreras ya existentes; no añade datos de terreno ni de cobertura.",
+      "Informes incluyen inventario espacial, coordenadas EPSG:4326/WGS 84 y atribuciones registradas; las cotas no disponibles se declaran como no registradas.",
+      "Los resultados exportados conservan procedencia cuando existe. Si no consta, se emite REQUIERE REVISIÓN y la preferencia de fuente activa no se usa para inferirla.",
+      "GeoJSON/GeoPackage persisten geometrías CRS84/WGS 84 y atributos/procedencia disponibles. Los sidecars de atribución advierten que la GPL del programa no sustituye las licencias de los datos.",
+      "Las descargas WCS continúan limitadas a los servicios y coberturas declarados del IGN/CNIG; el relé HTTPS local transporta solicitudes al proveedor existente, con reintentos y límites de respuesta; no introduce proveedor ni conjunto de datos nuevo."
+    ]
+  },
+  "decision": "Cierre técnico para el alcance de datos del candidato 1.0.1: no se observó cambio en los 626 archivos empaquetados ni pérdida de las salvaguardas de procedencia/atribución en las rutas de exportación revisadas.",
+  "limitations": [
+    "No acredita permisos/licencias de datos aportados por usuarios sin procedencia.",
+    "No constituye asesoramiento ni certificación jurídica.",
+    "No cubre la firma, notarización o aceptación por Gatekeeper del instalador macOS."
+  ]
+}

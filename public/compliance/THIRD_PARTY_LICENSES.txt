@@ -178664,10 +178664,10 @@ namespace boost
 
 
 ========================================================================
-native/brotli-1.2.0
+native/brotli-1.2.1
 Licencia declarada: MIT
 
-Origen: brotli-1.2.0/LICENSE
+Origen: brotli-1.2.1/LICENSE
 Tipo: upstream-notice
 Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
 
@@ -184313,10 +184313,80 @@ fontconfig/src/ftglue.[ch]
 
 
 ========================================================================
-native/freetype-2.14.3
+native/freetype-2.15.0
 Licencia declarada: FTL
 
-Origen: freetype-2.14.3/src/tools/update-copyright-year
+Origen: freetype-2.15.0/src/tools/no-copyright
+Tipo: upstream-notice
+# Files that don't get a copyright, or which are taken from elsewhere.
+#
+# All lines in this file are patterns (relative to the top-level directory),
+# including the comment lines; this means that e.g. `FTL.TXT' matches all
+# files that have this string in the file name (including the path relative
+# to the current directory, always starting with `./').
+#
+# Don't put empty lines into this file!
+#
+builds/unix/pkg.m4
+#
+docs/FTL.TXT
+docs/GPLv2.TXT
+#
+include/freetype/internal/fthash.h
+#
+src/base/fthash.c
+src/base/md5.c
+src/base/md5.h
+#
+src/bdf/bdf.c
+src/bdf/bdf.h
+src/bdf/bdfdrivr.c
+src/bdf/bdfdrivr.h
+src/bdf/bdferror.h
+src/bdf/bdflib.c
+src/bdf/module.mk
+src/bdf/README
+src/bdf/rules.mk
+#
+src/pcf/module.mk
+src/pcf/pcf.c
+src/pcf/pcf.h
+src/pcf/pcfdrivr.c
+src/pcf/pcfdrivr.h
+src/pcf/pcferror.h
+src/pcf/pcfread.c
+src/pcf/pcfread.h
+src/pcf/pcfutil.c
+src/pcf/pcfutil.h
+src/pcf/README
+src/pcf/rules.mk
+#
+src/gzip/adler32.c
+src/gzip/ftzconf.c
+src/gzip/infblock.c
+src/gzip/infblock.h
+src/gzip/infcodes.c
+src/gzip/infcodes.h
+src/gzip/inffixed.h
+src/gzip/inflate.c
+src/gzip/inftrees.c
+src/gzip/inftrees.h
+src/gzip/infutil.c
+src/gzip/infutil.h
+src/gzip/zconf.h
+src/gzip/zlib.h
+src/gzip/zutil.c
+src/gzip/zutil.h
+#
+src/tools/apinames.c
+src/tools/ftrandom/ftrandom.c
+#
+subprojects/dlg
+#
+# EOF
+
+
+Origen: freetype-2.15.0/src/tools/update-copyright-year
 Tipo: upstream-notice
 eval '(exit $?0)' && eval 'exec perl -wS -i "$0" ${1+"$@"}'
   & eval 'exec perl -wS -i "$0" $argv:q'
@@ -184477,77 +184547,7 @@ continue
 # EOF
 
 
-Origen: freetype-2.14.3/src/tools/no-copyright
-Tipo: upstream-notice
-# Files that don't get a copyright, or which are taken from elsewhere.
-#
-# All lines in this file are patterns (relative to the top-level directory),
-# including the comment lines; this means that e.g. `FTL.TXT' matches all
-# files that have this string in the file name (including the path relative
-# to the current directory, always starting with `./').
-#
-# Don't put empty lines into this file!
-#
-builds/unix/pkg.m4
-#
-docs/FTL.TXT
-docs/GPLv2.TXT
-#
-include/freetype/internal/fthash.h
-#
-src/base/fthash.c
-src/base/md5.c
-src/base/md5.h
-#
-src/bdf/bdf.c
-src/bdf/bdf.h
-src/bdf/bdfdrivr.c
-src/bdf/bdfdrivr.h
-src/bdf/bdferror.h
-src/bdf/bdflib.c
-src/bdf/module.mk
-src/bdf/README
-src/bdf/rules.mk
-#
-src/pcf/module.mk
-src/pcf/pcf.c
-src/pcf/pcf.h
-src/pcf/pcfdrivr.c
-src/pcf/pcfdrivr.h
-src/pcf/pcferror.h
-src/pcf/pcfread.c
-src/pcf/pcfread.h
-src/pcf/pcfutil.c
-src/pcf/pcfutil.h
-src/pcf/README
-src/pcf/rules.mk
-#
-src/gzip/adler32.c
-src/gzip/ftzconf.c
-src/gzip/infblock.c
-src/gzip/infblock.h
-src/gzip/infcodes.c
-src/gzip/infcodes.h
-src/gzip/inffixed.h
-src/gzip/inflate.c
-src/gzip/inftrees.c
-src/gzip/inftrees.h
-src/gzip/infutil.c
-src/gzip/infutil.h
-src/gzip/zconf.h
-src/gzip/zlib.h
-src/gzip/zutil.c
-src/gzip/zutil.h
-#
-src/tools/apinames.c
-src/tools/ftrandom/ftrandom.c
-#
-subprojects/dlg
-#
-# EOF
-
-
-Origen: freetype-2.14.3/src/tools/update-copyright
+Origen: freetype-2.15.0/src/tools/update-copyright
 Tipo: upstream-notice
 #!/bin/sh
 
@@ -184565,7 +184565,7 @@ git ls-files --full-name $topdir        \
 # EOF
 
 
-Origen: freetype-2.14.3/LICENSE.TXT
+Origen: freetype-2.15.0/LICENSE.TXT
 Tipo: upstream-notice
 FREETYPE LICENSES
 -----------------
@@ -195833,10 +195833,10 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ========================================================================
-native/little-cms2-2.19
+native/little-cms2-2.19.1
 Licencia declarada: MIT
 
-Origen: lcms2-2.19/LICENSE
+Origen: lcms2-2.19.1/LICENSE
 Tipo: upstream-notice
 MIT License
 
@@ -195862,7 +195862,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-Origen: lcms2-2.19/plugins/fast_float/COPYING.GPL3
+Origen: lcms2-2.19.1/plugins/fast_float/COPYING.GPL3
 Tipo: upstream-notice
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
@@ -196539,7 +196539,7 @@ the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <http://www.gnu.org/philosophy/why-not-lgpl.html>.
 
-Origen: lcms2-2.19/utils/jpgicc/LICENSE_iccjpeg
+Origen: lcms2-2.19.1/utils/jpgicc/LICENSE_iccjpeg
 Tipo: upstream-notice
 
 THIS LICENSE APPLIES ONLY TO iccjpeg.c file
@@ -198580,10 +198580,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ========================================================================
-native/xz-5.8.3
+native/xz-5.8.4
 Licencia declarada: 0BSD AND GPL-2.0-or-later
 
-Origen: xz-5.8.3/COPYING
+Origen: xz-5.8.4/COPYING
 Tipo: upstream-notice
 
 XZ Utils Licensing
@@ -198657,7 +198657,7 @@ XZ Utils Licensing
 
 
 
-Origen: xz-5.8.3/COPYING.0BSD
+Origen: xz-5.8.4/COPYING.0BSD
 Tipo: upstream-notice
 Permission to use, copy, modify, and/or distribute this
 software for any purpose with or without fee is hereby granted.
@@ -198672,7 +198672,7 @@ NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 
-Origen: xz-5.8.3/COPYING.GPLv2
+Origen: xz-5.8.4/COPYING.GPLv2
 Tipo: upstream-notice
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
@@ -199014,7 +199014,7 @@ library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.
 
 
-Origen: xz-5.8.3/COPYING.GPLv3
+Origen: xz-5.8.4/COPYING.GPLv3
 Tipo: upstream-notice
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
@@ -199692,7 +199692,7 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 
 
-Origen: xz-5.8.3/COPYING.LGPLv2.1
+Origen: xz-5.8.4/COPYING.LGPLv2.1
 Tipo: upstream-notice
                   GNU LESSER GENERAL PUBLIC LICENSE
                        Version 2.1, February 1999
@@ -200197,7 +200197,7 @@ necessary.  Here is a sample; alter the names:
 That's all there is to it!
 
 
-Origen: xz-5.8.3/build-aux/license-check.sh
+Origen: xz-5.8.4/build-aux/license-check.sh
 Tipo: upstream-notice
 #!/bin/sh
 # SPDX-License-Identifier: 0BSD
@@ -204126,10 +204126,74 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ========================================================================
-native/pcre2-10.47_1
+native/pcre2-10.49
 Licencia declarada: BSD-3-Clause
 
-Origen: pcre2-10.47/LICENCE.md
+Origen: pcre2-10.49/COPYING
+Tipo: upstream-notice
+PCRE2 LICENCE
+
+Please see the file LICENCE in the PCRE2 distribution for licensing details.
+
+End
+
+
+Origen: pcre2-10.49/deps/sljit/LICENSE
+Tipo: upstream-notice
+/*
+ *    Stack-less Just-In-Time compiler
+ *
+ *    Copyright Zoltan Herczeg (hzmester@freemail.hu). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification, are
+ * permitted provided that the following conditions are met:
+ *
+ *   1. Redistributions of source code must retain the above copyright notice, this list of
+ *      conditions and the following disclaimer.
+ *
+ *   2. Redistributions in binary form must reproduce the above copyright notice, this list
+ *      of conditions and the following disclaimer in the documentation and/or other materials
+ *      provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER(S) AND CONTRIBUTORS ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
+ * SHALL THE COPYRIGHT HOLDER(S) OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+ * TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+
+Origen: pcre2-10.49/cmake/COPYING-CMAKE-SCRIPTS
+Tipo: upstream-notice
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. The name of the author may not be used to endorse or promote products
+   derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Origen: pcre2-10.49/LICENCE.md
 Tipo: upstream-notice
 PCRE2 Licence
 =============
@@ -204237,75 +204301,11 @@ includes package A, the condition is not imposed on package B unless it uses
 PCRE2 independently.
 
 
-Origen: pcre2-10.47/deps/sljit/LICENSE
-Tipo: upstream-notice
-/*
- *    Stack-less Just-In-Time compiler
- *
- *    Copyright Zoltan Herczeg (hzmester@freemail.hu). All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without modification, are
- * permitted provided that the following conditions are met:
- *
- *   1. Redistributions of source code must retain the above copyright notice, this list of
- *      conditions and the following disclaimer.
- *
- *   2. Redistributions in binary form must reproduce the above copyright notice, this list
- *      of conditions and the following disclaimer in the documentation and/or other materials
- *      provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER(S) AND CONTRIBUTORS ``AS IS'' AND ANY
- * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
- * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
- * SHALL THE COPYRIGHT HOLDER(S) OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
- * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
- * TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
- * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
- * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-
-Origen: pcre2-10.47/cmake/COPYING-CMAKE-SCRIPTS
-Tipo: upstream-notice
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-
-1. Redistributions of source code must retain the copyright
-   notice, this list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the copyright
-   notice, this list of conditions and the following disclaimer in the
-   documentation and/or other materials provided with the distribution.
-3. The name of the author may not be used to endorse or promote products
-   derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
-IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
-IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
-INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
-THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-
-Origen: pcre2-10.47/COPYING
-Tipo: upstream-notice
-PCRE2 LICENCE
-
-Please see the file LICENCE in the PCRE2 distribution for licensing details.
-
-End
-
-
 ========================================================================
-native/libpng-1.6.58
+native/libpng-1.6.59
 Licencia declarada: libpng-2.0
 
-Origen: libpng-1.6.58/LICENSE
+Origen: libpng-1.6.59/LICENSE
 Tipo: upstream-notice
 COPYRIGHT NOTICE, DISCLAIMER, and LICENSE
 =========================================
@@ -204443,30 +204443,7 @@ this source code in a product, acknowledgment is not required but would
 be appreciated.
 
 
-Origen: libpng-1.6.58/ci/LICENSE_MIT.txt
-Tipo: upstream-notice
-MIT License
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-Origen: libpng-1.6.58/contrib/gregbook/COPYING
+Origen: libpng-1.6.59/contrib/gregbook/COPYING
 Tipo: upstream-notice
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
@@ -204810,7 +204787,7 @@ library.  If this is what you want to do, use the GNU Library General
 Public License instead of this License.
 
 
-Origen: libpng-1.6.58/contrib/gregbook/LICENSE
+Origen: libpng-1.6.59/contrib/gregbook/LICENSE
 Tipo: upstream-notice
   ---------------------------------------------------------------------------
 
@@ -204864,7 +204841,30 @@ Tipo: upstream-notice
   ---------------------------------------------------------------------------
 
 
-Origen: libpng-1.6.58/contrib/pngminus/LICENSE.txt
+Origen: libpng-1.6.59/contrib/pngexif/LICENSE_MIT.txt
+Tipo: upstream-notice
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Origen: libpng-1.6.59/contrib/pngminus/LICENSE.txt
 Tipo: upstream-notice
 pnm2png / png2pnm --- conversion from PBM/PGM/PPM-file to PNG-file
 

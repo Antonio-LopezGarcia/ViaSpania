@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
+import {cleanup,fireEvent,render as rtlRender,screen,waitFor,within} from '@testing-library/react';
 import * as THREE from 'three';
 import {MODELS} from '../core/costModels';
 import {comparisonRouteColor} from '../core/comparisonColors';
@@ -31,7 +31,17 @@ const routes=[{coordinates:[[.1,.1],[.9,.9]] as [number,number][],color:'#ff0000
 beforeEach(()=>{Object.defineProperty(HTMLDialogElement.prototype,'showModal',{configurable:true,value:function(this:HTMLDialogElement){this.open=true}});Object.defineProperty(HTMLDialogElement.prototype,'close',{configurable:true,value:function(this:HTMLDialogElement){this.open=false}});state.started.mockClear();state.created=0;state.frames=[];state.saved.mockClear();state.png.mockClear();state.compass.mockClear();state.profile.mockClear();vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue({drawImage:vi.fn(),getImageData:vi.fn(()=>({data:new Uint8ClampedArray(4),width:1,height:1}))} as unknown as CanvasRenderingContext2D);vi.spyOn(HTMLCanvasElement.prototype,'toBlob').mockImplementation(callback=>callback({arrayBuffer:async()=>new Uint8Array([255,216,255,217]).buffer} as Blob));vi.spyOn(HTMLCanvasElement.prototype,'toDataURL').mockReturnValue('data:image/png;base64,test')});
 afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals()});
 function beginVideoExport(format:'avi'|'mp4'='avi'){fireEvent.click(screen.getByRole('button',{name:'Exportar vídeo'}));const dialog=within(screen.getByRole('dialog'));if(format==='mp4')fireEvent.click(dialog.getByRole('radio',{name:/MP4/}));fireEvent.click(dialog.getByRole('button',{name:'Exportar'}))}
+const render=(ui:Parameters<typeof rtlRender>[0],options?:Parameters<typeof rtlRender>[1])=>{const result=rtlRender(ui,options);const expand=screen.queryByRole('button',{name:'Desplegar exportación'});if(expand)fireEvent.click(expand);return result};
 describe('exportación del visor 3D',()=>{
+ it('muestra la exportación colapsada por defecto y permite desplegarla',()=>{
+  rtlRender(<Terrain3D mesh={mesh} points={[]} exaggeration={1} palette="terrain" onSnapshotReady={()=>{}} resetToken={0}/>);
+  expect(screen.getByText('Exportación animada')).toBeTruthy();
+  expect(screen.getByText('Exportación animada').parentElement?.parentElement?.classList.contains('collapsed')).toBe(true);
+  expect(screen.getByRole('button',{name:'Desplegar exportación'})).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Desplegar exportación'}));
+  expect(screen.getByText('Exportación animada').parentElement?.parentElement?.classList.contains('collapsed')).toBe(false);
+  expect(screen.getByRole('button',{name:'Exportar vídeo'})).toBeTruthy();
+ });
  it.each([0,2.5,45,85,-2.5,-45,-85])('mantiene la lectura y la aguja sincronizadas a %s°',angle=>{
   const needle=document.createElement('i'),reading=document.createElement('span');
   syncInclinationIndicator(needle,reading,angle);

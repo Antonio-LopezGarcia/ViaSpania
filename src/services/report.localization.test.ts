@@ -16,6 +16,16 @@ describe('traducciones del inventario espacial de informes',()=>{
   expect(output).toContain(language==='it'?'moltiplicatore':'multiplier');
   setLanguage('es');
  });
+ it.each([
+  ['es','Study Area','Área de estudio'],['es','Selected Point','Puntos seleccionados'],['es','Facilitators','Facilitadores'],['es','Land Barriers','Barreras terrestres'],['es','Marine Mask','Máscara marítima'],
+  ['en','Study Area','Study Area'],['en','Selected Points','Selected Points'],['it','Study Area','Area di studio'],['it','Facilitators','Facilitatori'],['it','Marine Mask','Maschera marina']
+ ] as const)('normaliza un encabezado legado %s: %s', (language,source,expected)=>{
+  setLanguage(language);expect(translateInventoryText(source)).toBe(expected);setLanguage('es');
+ });
+ it('mantiene en español las secciones del inventario que el informe genera en español',()=>{
+  setLanguage('es');
+  expect(['Área de estudio','Puntos seleccionados (2)','Facilitadores (1)','Barreras terrestres (3)','Máscara marítima (sí)'].map(translateInventoryText)).toEqual(['Área de estudio','Puntos seleccionados (2)','Facilitadores (1)','Barreras terrestres (3)','Máscara marítima (sí)']);
+ });
 });
 
 describe('traducción de elementos de la leyenda cartográfica',()=>{

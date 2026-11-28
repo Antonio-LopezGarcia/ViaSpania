@@ -21,6 +21,7 @@ Proveedores:
 IGN/CNIG: https://www.ign.es/web/politica-datos
 OpenStreetMap: https://www.openstreetmap.org/copyright
 Teselas OSM: https://operations.osmfoundation.org/policies/tiles/
+Esri World Imagery: Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Imagery sources and acquisition dates vary by location: https://www.esri.com/en-us/legal/terms/full-master-agreement
 GeoNames: https://www.geonames.org/ (CC BY 4.0)
 Copernicus CLMS: https://land.copernicus.eu/en/data-policy
 Copernicus DEM: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf

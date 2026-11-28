@@ -14,6 +14,23 @@ Nelle opzioni di ciascun visualizzatore di calcolo e nel visualizzatore di **Car
 
 ## Pannello Selezione
 
+## 8. Scegliere i parametri e interpretare i risultati
+
+### Connettività
+
+La connettività definisce le direzioni disponibili tra le celle: 4 consente movimenti ortogonali, 8 aggiunge le diagonali e 16 aggiunge direzioni estese. Una connettività maggiore può attenuare l'effetto della griglia, ma richiede più calcolo. Mantenerla costante nel confronto tra profili se si vuole isolare l'effetto del profilo.
+
+### Moltiplicatore di difficoltà del terreno
+
+Questo moltiplicatore rappresenta la difficoltà di avanzare su un tipo di terreno. Il valore 1 lascia invariato il costo calcolato dal profilo; un valore maggiore lo aumenta e uno minore lo riduce. Può rappresentare in modo approssimativo un terreno più o meno difficile, ma da solo non identifica il tipo di superficie: per assegnarlo, utilizzare dati sul terreno disponibili e documentati. L'effetto si applica in aggiunta al costo del profilo.
+
+### Alternative subottimali
+
+Nei modi che offrono questa opzione, attivare le alternative prima del calcolo. Il rango 1 è l’ottimo; i successivi cercano percorsi spazialmente diversi. Verificare l’aumento del costo e la percentuale condivisa con il percorso ottimo.
+
+La separazione influisce sulla distanza tra i tracciati. Non sono i k percorsi più brevi esatti e non tutte le alternative saranno utili per lo studio. I costi mostrati sono valutati in base alle condizioni originali. In Percorso multiplo, ogni rango rappresenta l’itinerario completo nell’ordine delle fermate.
+
+
 ### Passaggi obbligatori
 
 Selezionare **Passaggio obbligatorio** se il percorso deve visitare quel ponte o passaggio. Se non è selezionato, il passaggio resta disponibile per attraversare la barriera, ma il percorso può scegliere un'alternativa. I passaggi obbligatori si applicano ai percorsi semplici, al confronto, alle connessioni multipunto e alle alternative.
@@ -30,11 +47,11 @@ Espandendo il visualizzatore Selezione sono disponibili opzioni avanzate per **m
 
 ## Analisi topografiche
 
-### Visibilità
+### Calcolo della visibilità
 
-È possibile calcolare la visibilità da più punti contemporaneamente e attivare o disattivare ciascun osservatore nel risultato. Quando si mostrano più osservatori insieme, una cella è visibile se è visibile da almeno uno degli osservatori selezionati. Nel visualizzatore 3D si può scegliere un osservatore, mostrare solo le aree visibili o non visibili, regolare l'opacità oppure avviare un calcolo da un punto selezionato sul terreno. L'altezza dell'osservatore è misurata sopra la superficie del modello caricato.
+Selezionare uno o più osservatori, indicare la loro altezza sopra la superficie e calcolare quali aree sono visibili. È possibile attivare o disattivare ciascun osservatore e, nel visualizzatore 3D, mostrare solo le aree visibili o non visibili e regolarne l’opacità.
 
-Il calcolo confronta la pendenza apparente di ogni cella, `s = (z − (z₀ + h)) / d` (quote `z` e `z₀`, altezza dell'osservatore `h` e distanza orizzontale `d` in metri; `s` è adimensionale), con l'orizzonte massimo precedente. Questo criterio di visibilità basato sul gradiente è descritto anche nel manuale di [GRASS GIS r.viewshed](https://grass.osgeo.org/grass-stable/manuals/r.viewshed.html). ViaSpania usa la quota della cella più vicina all'osservatore e approssima ogni cella come un settore angolare; il visualizzatore riassume i blocchi di celle native per maggioranza semplice, fino a un massimo di 500 celle sull'asse più lungo. È una stima che dipende dalla risoluzione e dal campionamento, non una linea di vista esatta tra punti. Non corregge la curvatura terrestre.
+Il risultato dipende dal modello di elevazione caricato e dalla sua risoluzione. Alberi ed edifici sono considerati solo se compaiono nel modello; la visibilità calcolata è una stima, non una garanzia di ciò che si vede nella realtà.
 
 ### Curve di livello
 

@@ -8,7 +8,7 @@ import {createCatalogTranslator} from '../core/italianCatalog';
 import {locale,translateText} from '../core/i18n';
 import type { Barrier, Connectivity, ContourResult, EnabledCrossing, GeoPoint, IsochroneResult, LcpCorridorResult, PointOfInterest, PreferredCorridor, RouteResult, ViewshedObserverResult } from '../types';
 import type { StudyExtent } from '../components/MapPanel';
-import { MODELS } from '../core/costModels';
+import { MODELS, TERRAIN_MULTIPLIER_APPLICABLE } from '../core/costModels';
 import {elevationProfileSamples,profileExtent} from '../core/elevationProfile';
 import {reportMapPoint} from '../core/reportContours';
 import {BUILD_INFO} from '../core/buildInfo';
@@ -22,9 +22,9 @@ export type ReportAnalysis=
   |{kind:'route-comparison';title:string;includeIndividualPages?:boolean;includeProfilePages?:boolean;individualMaps?:Record<string,string>;contourCaption?:string}
   |{kind:'multiroute';title:string;includeTechnicalPage?:boolean}
   |{kind:'multipoint';title:string;matrix:(number|null)[][];unit:string;includeMatrixPage?:boolean;includeTechnicalPage?:boolean}
-  |{kind:'isochrones';title:string;result:IsochroneResult;surfaceImage?:string;includeTechnicalPage?:boolean}
+  |{kind:'isochrones';title:string;result:IsochroneResult;terrainMultiplier?:number;surfaceImage?:string;includeTechnicalPage?:boolean}
   |{kind:'contours';title:string;result:ContourResult;includeTechnicalPage?:boolean}
-  |{kind:'corridor';title:string;result:LcpCorridorResult;surfaceImage?:string;includeTechnicalPage?:boolean}
+  |{kind:'corridor';title:string;result:LcpCorridorResult;terrainMultiplier?:number;surfaceImage?:string;includeTechnicalPage?:boolean}
   |{kind:'viewshed';title:string;result:ViewshedObserverResult;surfaceImage?:string;limitation:string;includeTechnicalPage?:boolean};
 export interface ReportMapLegendEntry {label:string;color:string;symbol?:'line'|'circle'|'triangle';dashed?:boolean}
 export interface ReportMapPage {id:string;title:string;image:string;attribution?:string;legend?:ReportMapLegendEntry[];legendColumns?:1|2}
@@ -150,10 +150,17 @@ export function translateInventoryText(value:string){
   const language=locale(),translated=translateReportText(value);
   const replacements:readonly (readonly [RegExp,string])[]=language==='it-IT'?[ [/Área de estudio/g,'Area di studio'],[/Elementos espaciales y configuración del análisis/g,'Elementi spaziali e configurazione dell’analisi'],[/Máscara marítima \(sí\)/g,'Maschera marina (sì)'],[/Máscara marítima \(no\)/g,'Maschera marina (no)'],[/Puntos seleccionados/g,'Punti selezionati'],[/Barreras terrestres/g,'Barriere terrestri'],[/Facilitadores/g,'Facilitatori'],[/Punto de interés/g,'Punto di interesse'],[/Punto (\d+)/g,'Punto $1'],[/función/g,'ruolo'],[/multiplicador/g,'moltiplicatore'],[/multipunto/g,'multipunto'],[/inicio/g,'inizio'],[/final/g,'fine'],[/cota/g,'quota altimetrica'],[/CRS de coordenadas/g,'CRS delle coordinate'],[/Orden/g,'Ordine'],[/longitud(?![a-z])/g,'longitudine'],[/latitud(?![a-z])/g,'latitudine'],[/grados decimales/g,'gradi decimali'],[/Precisión exportada/g,'Precisione esportata'],[/decimales/g,'decimali'],[/Cotas/g,'Quote altimetriche'],[/no disponibles para los elementos de entrada/g,'non disponibili per gli elementi di input'],[/no registrada/g,'non registrata'],[/Ninguno/g,'Nessuno'],[/Ninguna/g,'Nessuna'],[/Barrera/g,'Barriera'],[/Corredor/g,'Corridoio'],[/Cruce/g,'Attraversamento'],[/absoluta/g,'assoluta'],[/penalización/g,'penalità'],[/ancho/g,'larghezza'],[/coste/g,'costo'],[/tipo/g,'tipo'],[/obligatorio/g,'obbligatorio'],[/barrera asociada/g,'barriera associata'],[/categoría/g,'categoria'],[/modo/g,'modalità'],[/radio/g,'raggio'],[/atracción/g,'attrazione'],[/vértices/g,'vertici'],[/ninguna/g,'nessuna'],[/permeable/g,'permeabile'],[/origen/g,'origine'],[/destino/g,'destinazione'],[/bridge/g,'ponte'],[/ford/g,'guado'],[/tunnel/g,'galleria'],[/discount/g,'sconto'],[/attraction/g,'attrazione'],[/penalty/g,'penalità'] ]:[ [/Área de estudio/g,'Study area'],[/Elementos espaciales y configuración del análisis/g,'Spatial elements and analysis configuration'],[/Máscara marítima \(sí\)/g,'Marine mask (yes)'],[/Máscara marítima \(no\)/g,'Marine mask (no)'],[/Puntos seleccionados/g,'Selected points'],[/Barreras terrestres/g,'Land barriers'],[/Facilitadores/g,'Facilitators'],[/Punto de interés/g,'Point of interest'],[/Punto (\d+)/g,'Point $1'],[/función/g,'role'],[/multiplicador/g,'multiplier'],[/multipunto/g,'multipoint'],[/inicio/g,'start'],[/final/g,'end'],[/cota/g,'elevation'],[/CRS de coordenadas/g,'Coordinate CRS'],[/Orden/g,'Order'],[/longitud(?![a-z])/g,'longitude'],[/latitud(?![a-z])/g,'latitude'],[/grados decimales/g,'decimal degrees'],[/Precisión exportada/g,'Export precision'],[/decimales/g,'decimal places'],[/Cotas/g,'Elevations'],[/no disponibles para los elementos de entrada/g,'unavailable for input elements'],[/no registrada/g,'not recorded'],[/Ninguno/g,'None'],[/Ninguna/g,'None'],[/Barrera/g,'Barrier'],[/Corredor/g,'Corridor'],[/Cruce/g,'Crossing'],[/absoluta/g,'absolute'],[/penalización/g,'penalty'],[/ancho/g,'width'],[/coste/g,'cost'],[/tipo/g,'type'],[/obligatorio/g,'required'],[/barrera asociada/g,'associated barrier'],[/categoría/g,'category'],[/modo/g,'mode'],[/radio/g,'radius'],[/atracción/g,'attraction'],[/vértices/g,'vertices'],[/ninguna/g,'none'],[/permeable/g,'permeable'],[/origen/g,'origin'],[/destino/g,'destination'],[/bridge/g,'bridge'],[/ford/g,'ford'],[/tunnel/g,'tunnel'],[/discount/g,'discount'],[/attraction/g,'attraction'],[/penalty/g,'penalty']];
   let output=replacements.reduce((text,[pattern,replacement])=>text.replace(pattern,replacement),translated);
+  if(language==='es-ES')output=output.replace(/\bSpatial elements and analysis configuration\b/g,'Elementos espaciales y configuración del análisis').replace(/\bStudy area\b/gi,'Área de estudio').replace(/\bSelected points?\b/gi,'Puntos seleccionados').replace(/\bFacilitators\b/gi,'Facilitadores').replace(/\bLand barriers\b/gi,'Barreras terrestres').replace(/\bMarine mask \(yes\)/gi,'Máscara marítima (sí)').replace(/\bMarine mask \(no\)/gi,'Máscara marítima (no)').replace(/\bMarine mask\b/gi,'Máscara marítima');
   if(language==='en-GB')output=output.replace(/Referencia de (?:coordenadas|coordinates)/g,'Coordinate reference');
   if(language==='it-IT')output=output.replace(/Referencia de (?:coordenadas|coordinates)/g,'Riferimento delle coordinate');
   if(language==='en-GB')output=output.replace(/\brole:\s*(?:multipoint|multypeint|multipunto)\b/gi,'role: multipoint');
   if(language==='it-IT')output=output.replace(/\bruolo:\s*(?:multipoint|multypeint|multipunto)\b/gi,'ruolo: multipunto');
+  const knownHeadings:readonly (readonly [RegExp,string,string])[]=[
+    [/\bSpatial elements and analysis configuration\b/g,'Elementos espaciales y configuración del análisis','Elementi spaziali e configurazione dell’analisi'],
+    [/\bStudy Area\b/g,'Área de estudio','Area di studio'],[/\bSelected Point\b/g,'Punto seleccionado','Punto selezionato'],[/\bSelected Points\b/g,'Puntos seleccionados','Punti selezionati'],
+    [/\bFacilitators\b/g,'Facilitadores','Facilitatori'],[/\bLand Barriers\b/g,'Barreras terrestres','Barriere terrestri'],[/\bMarine Mask\b/g,'Máscara marítima','Maschera marina']
+  ];
+  for(const [pattern,spanish,italian] of knownHeadings){if(language==='es-ES')output=output.replace(pattern,spanish);else if(language==='it-IT')output=output.replace(pattern,italian)}
   if(language==='en-GB'||language==='it-IT')return output.replaceAll('«','“').replaceAll('»','”').replace(/Máscara marítima/g,language==='it-IT'?'Maschera marina':'Marine mask');
   return output;
 }
@@ -173,13 +180,15 @@ function spatialInventory(input:ReportInput):ReportInventorySection[]{
     {title:`Máscara marítima (${marine.length?'sí':'no'})`,rows:[]}
   ];
 }
-function calculationParameterRows(route:RouteResult,input:ReportInput){const settings=route.settings,connectivity=settings?.connectivity??input.connectivity,critical=route.model==='wheeled'?settings?.criticalSlopePercent??input.criticalSlopePercent:null,speed=route.model==='ardigo'?settings?.ardigoSpeedMs:null;return[
+function calculationParameterRows(route:RouteResult,input:ReportInput){const settings=route.settings,connectivity=settings?.connectivity??input.connectivity,critical=route.model==='wheeled'?settings?.criticalSlopePercent??input.criticalSlopePercent:null,speed=route.model==='ardigo'?settings?.ardigoSpeedMs:null,terrainMultiplier=settings?.terrainMultiplier,terrainMultiplierApplied=terrainMultiplier!=null&&terrainMultiplier!==1&&TERRAIN_MULTIPLIER_APPLICABLE.has(route.model)&&!(route.model==='irmischer-clarke'&&settings?.irmischerContext==='off-path');return[
   `Conectividad: ${connectivity} vecinos (${connectivityDetail(connectivity)})`,
+  ...(terrainMultiplierApplied?[`${translateReportText('Multiplicador de dificultad del terreno')}: ${reportNumber(terrainMultiplier,2)}`]:[]),
   critical==null?'Pendiente crítica: no utilizada':`Pendiente crítica: ${reportNumber(critical,1)} %`,
   route.model!=='ardigo'?'Velocidad configurable: no aplicable':speed==null?'Velocidad configurable: no registrada':`Velocidad configurable: ${reportNumber(speed,2)} m/s`,
   ...(route.model==='irmischer-clarke'?[`Variante Irmischer–Clarke: ${settings?.irmischerSex==='female'?'femenino':'masculino'} · ${settings?.irmischerContext==='off-path'?'campo a través':'por caminos'}`]:[]),
   `Modelo Digital: ${resultCredit(route)}`
 ]}
+function terrainMultiplierReportRow(model:RouteResult['model'],terrainMultiplier:number|undefined,icContext?:'paths'|'off-path'){return terrainMultiplier!=null&&terrainMultiplier!==1&&TERRAIN_MULTIPLIER_APPLICABLE.has(model)&&!(model==='irmischer-clarke'&&icContext==='off-path')?[`${translateReportText('Multiplicador de dificultad del terreno')}: ${reportNumber(terrainMultiplier,2)}`]:[]}
 export function routeTechnicalSections(route:RouteResult,input:ReportInput){
   const profile=MODELS[route.model];
   return [
@@ -196,29 +205,9 @@ function drawTechnicalRows(pdf:jsPDF,rows:string[],x:number,startY:number,maxWid
   let y=startY;
   pdf.setFontSize(REPORT_TYPOGRAPHY.body);pdf.setTextColor(25,35,30);
   for(const row of rows){
-    let cursor=x;
-    for(const [index,part] of row.split(' · ').entries()){
-      const separator=part.indexOf(':');
-      const runs=[{text:translateReportText(part),bold:false}];
-      if(index)runs.unshift({text:' · ',bold:false});
-      for(const run of runs){
-        pdf.setFont('helvetica',run.bold?'bold':'normal');
-        let buffer='',bufferX=cursor;
-        const flush=()=>{if(buffer)pdf.text(buffer,bufferX,y);buffer='';bufferX=cursor};
-        for(const word of run.text.match(/\s+|\S+/g)??[]){
-          if(!word.trim()&&cursor===x)continue;
-          const width=pdf.getTextWidth(word);
-          if(cursor+width>x+maxWidth&&cursor>x){flush();y+=REPORT_LAYOUT.bodyLeading;cursor=x;bufferX=x;if(!word.trim())continue}
-          const chunks=width>maxWidth?pdf.splitTextToSize(word,maxWidth) as string[]:[word];
-          for(const [chunkIndex,chunk] of chunks.entries()){
-            if(chunkIndex){flush();y+=REPORT_LAYOUT.bodyLeading;cursor=x;bufferX=x}
-            buffer+=chunk;cursor+=pdf.getTextWidth(chunk);
-          }
-        }
-        flush();
-      }
-    }
-    y+=REPORT_LAYOUT.rowGap;
+    const lines=pdf.splitTextToSize(translateReportText(row),maxWidth) as string[];
+    pdf.setFont('helvetica','normal');pdf.text(lines,x,y,{lineHeightFactor:REPORT_LAYOUT.lineHeightFactor});
+    y+=Math.max(REPORT_LAYOUT.rowGap,lines.length*REPORT_LAYOUT.bodyLeading)+REPORT_LAYOUT.rowGap;
   }
   pdf.setFont('helvetica','normal');return y;
 }
@@ -309,9 +298,9 @@ export function createProjectReport(input:ReportInput):Uint8Array{
   if(analysis?.kind==='multipoint'&&analysis.includeMatrixPage!==false){begin(analysis.title,'Matriz dirigida de costes');pdf.setFontSize(REPORT_TYPOGRAPHY.body);pdf.text(`Fecha: ${generatedAt} · Conectividad: ${input.connectivity} vecinos · MDT${String(input.resolution).padStart(2,'0')}`,MARGIN,30,{maxWidth:contentW});const matrix=analysis.matrix,cellW=Math.min(28,(pageW-MARGIN*2-36)/Math.max(1,matrix.length)),rowH=Math.max(5.5,REPORT_LAYOUT.bodyLeading);pdf.setFontSize(REPORT_TYPOGRAPHY.table);matrix.forEach((row,r)=>row.forEach((value,c)=>pdf.text(value==null?'—':value.toFixed(1),MARGIN+36+c*cellW,42+r*rowH,{align:'right',maxWidth:Math.max(4,cellW-2)})));input.points.slice(0,matrix.length).forEach((point,index)=>pdf.text(point.name,MARGIN,42+index*rowH,{maxWidth:32}));}
   if((analysis?.kind==='multipoint'||analysis?.kind==='multiroute')&&analysis.includeTechnicalPage)
     for(const route of input.routes)technicalPage(route,`Perfil y parámetros · ${analysis.kind==='multipoint'?'Multipunto':'Multirruta'}`);
-  if(analysis?.kind==='isochrones'&&analysis.includeTechnicalPage!==false){const result=analysis.result;begin(analysis.title);const surfaceY=portrait?34:27,surfaceW=portrait?contentW:contentW*.68,surfaceH=portrait?pageH*.43:pageH-53;if(analysis.surfaceImage)addImageContained(pdf,analysis.surfaceImage,MARGIN,surfaceY,surfaceW,surfaceH);const x=portrait?MARGIN:analysis.surfaceImage?MARGIN+contentW*.71:MARGIN,detailsY=portrait&&analysis.surfaceImage?surfaceY+surfaceH+10:34;drawTechnicalRows(pdf,[`Niveles: ${new Set(result.lines.map(line=>line.level)).size}`,`Celdas accesibles: ${result.reachableCells.toLocaleString(reportLocale)}`,`Coste máximo: ${result.maxCost.toFixed(2)} ${result.unit}`,`Intervalo: ${result.interval} ${result.unit}`,`Modelo: ${MODELS[result.model].name}`,`Referencia: ${MODELS[result.model].citation}`,`Conectividad: ${input.connectivity} vecinos`,`Fuente: ${result.source}`],x,detailsY,pageW-x-MARGIN,8)}
+  if(analysis?.kind==='isochrones'&&analysis.includeTechnicalPage!==false){const result=analysis.result;begin(analysis.title);const surfaceY=portrait?34:27,surfaceW=portrait?contentW:contentW*.68,surfaceH=portrait?pageH*.43:pageH-53;if(analysis.surfaceImage)addImageContained(pdf,analysis.surfaceImage,MARGIN,surfaceY,surfaceW,surfaceH);const x=portrait?MARGIN:analysis.surfaceImage?MARGIN+contentW*.71:MARGIN,detailsY=portrait&&analysis.surfaceImage?surfaceY+surfaceH+10:34;drawTechnicalRows(pdf,[`Niveles: ${new Set(result.lines.map(line=>line.level)).size}`,`Celdas accesibles: ${result.reachableCells.toLocaleString(reportLocale)}`,`Coste máximo: ${result.maxCost.toFixed(2)} ${result.unit}`,`Intervalo: ${result.interval} ${result.unit}`,`Modelo: ${MODELS[result.model].name}`,`Referencia: ${MODELS[result.model].citation}`,`Conectividad: ${input.connectivity} vecinos`,...terrainMultiplierReportRow(result.model,analysis.terrainMultiplier),`Fuente: ${result.source}`],x,detailsY,pageW-x-MARGIN,8)}
   if(analysis?.kind==='contours'&&analysis.includeTechnicalPage!==false){const result=analysis.result;begin(analysis.title);drawTechnicalRows(pdf,[`Intervalo entre curvas: ${result.intervalM.toFixed(1)} m`,`Altitud mínima: ${result.minElevationM.toFixed(1)} m`,`Altitud máxima: ${result.maxElevationM.toFixed(1)} m`,`Segmentos vectoriales: ${result.lines.length.toLocaleString(reportLocale)}`,`Niveles representados: ${new Set(result.lines.map(line=>line.level)).size}`,`Resolución del MDT: ${result.resolutionM.toFixed(1)} m`,`Celdas nodata: ${result.nodataCells.toLocaleString(reportLocale)}`,`Fuente: ${result.source}`],MARGIN,38,contentW,9)}
-  if(analysis?.kind==='corridor'&&analysis.includeTechnicalPage!==false){const result=analysis.result;begin(analysis.title);const surfaceY=portrait?34:27,surfaceW=portrait?contentW:contentW*.68,surfaceH=portrait?pageH*.43:pageH-53;if(analysis.surfaceImage)addImageContained(pdf,analysis.surfaceImage,MARGIN,surfaceY,surfaceW,surfaceH);const x=portrait?MARGIN:analysis.surfaceImage?MARGIN+contentW*.71:MARGIN,detailsY=portrait&&analysis.surfaceImage?surfaceY+surfaceH+10:34;drawTechnicalRows(pdf,[`Coste óptimo: ${result.optimalCost.toFixed(2)} ${result.unit}`,`Umbral: +${result.thresholdPercent}%`,`Celdas del pasillo: ${result.corridorCells.toLocaleString(reportLocale)}`,`Modelo: ${MODELS[result.model].name}`,`Referencia: ${MODELS[result.model].citation}`,`Conectividad: ${input.connectivity} vecinos`,`Fuente: ${result.source}`],x,detailsY,pageW-x-MARGIN,8)}
+  if(analysis?.kind==='corridor'&&analysis.includeTechnicalPage!==false){const result=analysis.result;begin(analysis.title);const surfaceY=portrait?34:27,surfaceW=portrait?contentW:contentW*.68,surfaceH=portrait?pageH*.43:pageH-53;if(analysis.surfaceImage)addImageContained(pdf,analysis.surfaceImage,MARGIN,surfaceY,surfaceW,surfaceH);const x=portrait?MARGIN:analysis.surfaceImage?MARGIN+contentW*.71:MARGIN,detailsY=portrait&&analysis.surfaceImage?surfaceY+surfaceH+10:34;drawTechnicalRows(pdf,[`Coste óptimo: ${result.optimalCost.toFixed(2)} ${result.unit}`,`Umbral: +${result.thresholdPercent}%`,`Celdas del pasillo: ${result.corridorCells.toLocaleString(reportLocale)}`,`Modelo: ${MODELS[result.model].name}`,`Referencia: ${MODELS[result.model].citation}`,`Conectividad: ${input.connectivity} vecinos`,...terrainMultiplierReportRow(result.model,analysis.terrainMultiplier),`Fuente: ${result.source}`],x,detailsY,pageW-x-MARGIN,8)}
   if(analysis?.kind==='viewshed'&&analysis.includeTechnicalPage!==false){const result=analysis.result;begin(analysis.title,`Observador: ${result.observerName}`);const surfaceY=portrait?34:27,surfaceW=portrait?contentW:contentW*.68,surfaceH=portrait?pageH*.40:pageH-62;if(analysis.surfaceImage)addImageContained(pdf,analysis.surfaceImage,MARGIN,surfaceY,surfaceW,surfaceH);const x=portrait?MARGIN:analysis.surfaceImage?MARGIN+contentW*.71:MARGIN,detailsY=portrait&&analysis.surfaceImage?surfaceY+surfaceH+10:34,percentage=result.validCells?result.visibleCells/result.validCells*100:0;drawTechnicalRows(pdf,[`Coordenada: ${result.coordinate[1].toFixed(6)}, ${result.coordinate[0].toFixed(6)}`,`Elevación del terreno: ${result.groundElevationM.toFixed(1)} m`,`Altura usada en el cálculo: ${result.observerHeightM.toFixed(1)} m sobre el terreno`,`Altura total del punto de vista: ${(result.groundElevationM+result.observerHeightM).toFixed(1)} m`,`Celdas visibles: ${result.visibleCells.toLocaleString(reportLocale)} (${percentage.toFixed(1)}%)`,`Celdas válidas: ${result.validCells.toLocaleString(reportLocale)}`,`Resolución del MDT: ${input.resolution} m`],x,detailsY,pageW-x-MARGIN,8);pdf.setFont('helvetica','normal');pdf.setFontSize(TECHNICAL_TEXT_SIZE);pdf.setTextColor(115,78,38);pdf.text(analysis.limitation,MARGIN,pageH-19,{maxWidth:contentW});}
   for(const [index,route] of input.routes.entries()){
     const samples=elevationProfileSamples(route.result),extent=profileExtent([samples]);

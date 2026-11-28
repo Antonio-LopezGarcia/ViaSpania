@@ -181,12 +181,6 @@ Use this when the visit order is already decided. Order the points and calculate
 
 The application does not reorder stops or automatically add a return to the start. To try another itinerary, change the list and calculate again.
 
-### Sub-optimal alternatives
-
-In modes offering this option, enable alternatives before calculating. Rank 1 is the optimum; later ranks seek spatially different routes. Review the cost increase and percentage shared with the optimal route.
-
-Separation influences how far routes diverge. These are not the exact k-shortest paths, and not every alternative will be useful for your study. Displayed costs are evaluated under the original conditions. In Multi-route, each rank represents the complete itinerary through the stop list.
-
 ### Corridor: explore a band of alternatives
 
 Use this to identify a potential passage zone between Point 1 and Point 2. Choose profile, connectivity and tolerance percentage, then calculate and inspect the surface.
@@ -199,15 +193,11 @@ Select origins, the interval between levels and the maximum number of levels. Ca
 
 Lines represent time only when the profile uses time units. Other profiles produce energy or relative-cost levels. For time profiles, enter the interface interval in minutes. Do not interpret the calculated reach as a guarantee of real access.
 
-### Viewshed: study visibility
+### Visibility calculation
 
-Select observers and their height above the surface, calculate, and inspect visible and non-visible areas. Observer height can represent a person, tripod, tower or custom value.
+Select one or more observers, set their height above the surface, and calculate which areas are visible from them. You can toggle each observer and, in the 3D viewer, show only visible or non-visible areas and adjust their opacity.
 
-You can calculate visibility from several points at once and toggle each observer in the result. When several observers are shown together, a cell is visible if it is visible from at least one selected observer. In the 3D viewer, choose an observer, show only visible or non-visible areas, adjust opacity, or start a calculation from a point selected on the terrain.
-
-Visibility depends on the loaded model. A DTM does not automatically include trees or buildings; a DSM only includes what its surface records. The analysis does not include atmospheric refraction or reconstruct historical conditions.
-
-The calculation compares each cell's apparent slope, `s = (z − (z₀ + h)) / d` (cell elevations `z` and `z₀`, observer height `h`, and horizontal distance `d` are in metres; `s` is dimensionless), with the maximum preceding horizon. This gradient-based line-of-sight criterion is also described in the [GRASS GIS r.viewshed manual](https://grass.osgeo.org/grass-stable/manuals/r.viewshed.html). ViaSpania uses the elevation of the nearest cell to the observer and approximates each cell as an angular sector; the viewer reduces blocks of native cells by simple majority to at most 500 cells along the longest axis. This is a resolution- and sampling-dependent estimate, not an exact line of sight between points. It does not correct for Earth curvature.
+The result depends on the loaded elevation model and its resolution. Trees and buildings are considered only if they appear in that model; calculated visibility is an estimate, not a guarantee of what can be seen in reality.
 
 ### Contour lines: read elevations
 
@@ -228,6 +218,17 @@ A wheeled profile does not itself incorporate roads, road surfaces or permission
 ### Connectivity
 
 Connectivity defines available directions between cells: 4 allows orthogonal movement, 8 adds diagonals and 16 adds extended directions. Higher connectivity can soften the grid effect at the cost of more calculation work. Keep it constant when comparing profiles if you want to isolate the profile's effect.
+
+### Terrain difficulty multiplier
+
+This multiplier represents how difficult it is to move across a type of terrain. A value of 1 leaves the profile's cost unchanged; a higher value increases it, and a lower value reduces it. For example, it can roughly represent more or less difficult terrain, but it does not identify the surface type by itself: use available, documented terrain data to assign it. Its effect is applied in addition to the cost calculated by the profile.
+
+### Sub-optimal alternatives
+
+In modes offering this option, enable alternatives before calculating. Rank 1 is the optimum; later ranks seek spatially different routes. Review the cost increase and percentage shared with the optimal route.
+
+Separation influences how far routes diverge. These are not the exact k-shortest paths, and not every alternative will be useful for your study. Displayed costs are evaluated under the original conditions. In Multi-route, each rank represents the complete itinerary through the stop list.
+
 
 ### How to review a result
 

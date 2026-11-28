@@ -3,6 +3,7 @@ import {pointColor} from '../core/points';
 import {barrierParts} from '../core/barriers';
 import {CalculationBackgroundSelect,useCalculationBackgrounds} from './CalculationBackgroundSelect';
 import {calculationBackgroundOptions} from '../core/calculationBackgrounds';
+import {builtInMapAttribution} from '../core/mapSources';
 import type {ExternalMapLayer} from '../core/externalMapLayers';
 import {createExternalMapSource} from '../services/externalMapLayers';
 import {CONSTRAINT_COLORS} from '../core/constraintColors';
@@ -17,6 +18,7 @@ import TileLayer from 'ol/layer/Tile';
 import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
 import OSM from 'ol/source/OSM';
+import XYZ from 'ol/source/XYZ';
 import TileWMS from 'ol/source/TileWMS';
 import WMTS from 'ol/source/WMTS';
 import WMTSTileGrid from 'ol/tilegrid/WMTS';
@@ -26,7 +28,7 @@ import { Circle as CircleStyle, Fill, Stroke, Style, Text } from 'ol/style';
 import type { Barrier, EnabledCrossing, GeoPoint, ModelId, PointOfInterest, PreferredCorridor, RouteResult } from '../types';
 import { MODELS } from '../core/costModels';
 import { comparisonRouteColor, levelColor } from '../core/comparisonColors';
-import { COPERNICUS_VHR_2021_LAYER, COPERNICUS_VHR_2021_WMS } from '../services/ogc';
+import { COPERNICUS_VHR_2021_LAYER, COPERNICUS_VHR_2021_WMS, EOX_S2CLOUDLESS_2016_XYZ } from '../services/ogc';
 import type { SharedMapView, StudyExtent } from './MapPanel';
 import 'ol/ol.css';
 import '../comparison-viewer.css';
@@ -47,6 +49,8 @@ function backgroundSource(background:Background,externalLayers:readonly External
   if(background==='osm')return new OSM({crossOrigin:'anonymous'});
   if(background==='pnoa')return wmts('https://www.ign.es/wmts/pnoa-ma','OI.OrthoimageCoverage');
   if(background==='copernicus-vhr-2021')return new TileWMS({url:COPERNICUS_VHR_2021_WMS,params:{LAYERS:COPERNICUS_VHR_2021_LAYER,TILED:true,FORMAT:'image/jpeg',TRANSPARENT:false},projection:'EPSG:4326',crossOrigin:'anonymous',attributions:'Copernicus Land Monitoring Service · EEA · VHR 2021 · 2 m'});
+  if(background==='eox-s2cloudless-2016')return new XYZ({url:EOX_S2CLOUDLESS_2016_XYZ,crossOrigin:'anonymous',maxZoom:14,attributions:builtInMapAttribution('eox-s2cloudless-2016')});
+  if(background==='esri-world-imagery')return new XYZ({url:'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',crossOrigin:'anonymous',attributions:builtInMapAttribution('esri-world-imagery')});
   if(background==='topographic')return wmts('https://www.ign.es/wmts/mapa-raster','MTN');
   const aerial=background==='american'||background==='interministerial',plan=background==='minutas';
   return new TileWMS({url:aerial?'https://www.ign.es/wms/pnoa-historico':plan?'https://www.ign.es/wms/minutas-cartograficas':'https://www.ign.es/wms/primera-edicion-mtn',params:{LAYERS:background==='mtn50'?'MTN50':background==='mtn25'?'MTN25':background==='catastrones'?'catastrones':background==='minutas'?'Minutas':background==='american'?'AMS_1956-1957':'Interministerial_1973-1986',TILED:true,FORMAT:aerial?'image/jpeg':'image/png',TRANSPARENT:!aerial},projection:'EPSG:3857',crossOrigin:'anonymous',attributions:'IGN/CNIG'});
@@ -66,7 +70,8 @@ function ComparisonMap({routes,colors,points,barriers,corridors,crossings,points
     const pointLayer=new VectorLayer({source:pointSource,style:feature=>pointStyle(feature as Feature,styleState.current.layers.pointLabels),zIndex:12});
     const controls=defaultControls({zoom:false,attribution:false,rotate:false});if(layers.scale)controls.extend([new ScaleLine()]);
     const contourLayer=new VectorLayer({source:contourSource,style:feature=>new Style({stroke:new Stroke({color:String(feature.get('color')??'#fff'),width:2})}),zIndex:10});
-    const map=new OLMap({target:host.current,layers:[new TileLayer({source:backgroundSource(background,externalLayers)}),coverageLayer,contourLayer,routeLayer,auxiliaryLayer,pointLayer],view:new View({center:viewState.center,resolution:viewState.resolution,rotation:viewState.rotation}),controls});mapRef.current=map;map.getView().fit(transformExtent(studyExtent,'EPSG:4326','EPSG:3857'),{padding:[46,46,46,46]});
+    const imageryBase=[new TileLayer({source:backgroundSource(background,externalLayers)})];
+    const map=new OLMap({target:host.current,layers:[...imageryBase,coverageLayer,contourLayer,routeLayer,auxiliaryLayer,pointLayer],view:new View({center:viewState.center,resolution:viewState.resolution,rotation:viewState.rotation}),controls});mapRef.current=map;map.getView().fit(transformExtent(studyExtent,'EPSG:4326','EPSG:3857'),{padding:[46,46,46,46]});
     setMeasurementMap(map);map.on('moveend',()=>{if(syncing.current){syncing.current=false;return}const view=map.getView(),center=view.getCenter(),resolution=view.getResolution();if(center&&resolution)onViewChangeRef.current({center:[center[0],center[1]],resolution,rotation:view.getRotation()})});return()=>{mapRef.current=null;setMeasurementMap(null);map.setTarget(undefined)};
   },[background,externalLayers,studyExtent]);
   useEffect(()=>{const sources=sourcesRef.current;if(!sources)return;for(const source of Object.values(sources))source.clear();
@@ -77,7 +82,9 @@ function ComparisonMap({routes,colors,points,barriers,corridors,crossings,points
     if(layers.crossings)for(const crossing of crossings){const feature=new Feature(new LineString(crossing.coordinates.map(coordinate=>fromLonLat([...coordinate]))));feature.setProperties({kind:'crossing',name:crossing.name});sources.auxiliary.addFeature(feature)}
     if(layers.pointsOfInterest)for(const poi of pointsOfInterest){const feature=new Feature(new Point(fromLonLat([...poi.coordinate])));feature.setProperties({kind:'poi',name:poi.name});sources.auxiliary.addFeature(feature)}
     if(showContours){const levels=[...new Set(contours.map(line=>line.level))].sort((a,b)=>a-b);for(const line of contours){if(line.coordinates.length<2)continue;const feature=new Feature(new LineString(line.coordinates.map(coordinate=>fromLonLat(coordinate))));feature.set('color',levelColor(levels.indexOf(line.level),levels.length));sources.contour.addFeature(feature)}}
-  },[routes,points,barriers,corridors,crossings,pointsOfInterest,layers,contours,showContours]);
+  // Changing the background recreates the OpenLayers map and its vector sources.
+  // Rebuild the calculated overlays against those new sources as well.
+  },[routes,points,barriers,corridors,crossings,pointsOfInterest,layers,contours,showContours,background,externalLayers,studyExtent]);
   useEffect(()=>{const map=mapRef.current;if(!map||sameView(map.getView(),viewState))return;syncing.current=true;map.getView().setCenter(viewState.center);map.getView().setResolution(viewState.resolution);map.getView().setRotation(viewState.rotation)},[viewState]);
   return <div className="comparison-map"><div ref={host}/><MeasurementPanel map={measurementMap} rasterPath={rasterPath}/><span className="comparison-map-label">{label} · {calculationBackgroundOptions(externalLayers).find(option=>option.id===background)?.name}</span></div>;
 }

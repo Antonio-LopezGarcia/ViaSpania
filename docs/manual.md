@@ -181,12 +181,6 @@ Utilícela cuando el orden de visita ya está decidido. Ordene los puntos y calc
 
 La aplicación no reordena las paradas ni añade automáticamente el regreso al inicio. Si desea otro itinerario, cambie la lista y vuelva a calcular.
 
-### Alternativas subóptimas
-
-En los modos que ofrecen esta opción, active las alternativas antes de calcular. El rango 1 es el óptimo; los siguientes buscan trazados espacialmente diferentes. Revise el incremento de coste y el porcentaje compartido con la ruta óptima.
-
-La separación influye en cuánto se apartan los trazados. No son las k rutas más cortas exactas, ni todas tienen por qué ser útiles para el estudio. Los costes mostrados se evalúan sobre las condiciones originales. En Multirruta, cada rango corresponde al itinerario completo por la lista de paradas.
-
 ### Pasillo: explorar una franja de alternativas
 
 Utilícelo para reconocer una zona de paso potencial entre Punto 1 y Punto 2. Elija perfil, conectividad y porcentaje de tolerancia; después calcule y revise la superficie.
@@ -199,15 +193,11 @@ Seleccione los orígenes, el intervalo entre niveles y el número máximo de niv
 
 Las líneas representan tiempo solo si el perfil usa unidades temporales. Con otros perfiles expresan energía o coste relativo. En los perfiles temporales, el intervalo de la interfaz se introduce en minutos. No interprete el alcance calculado como una garantía de acceso real.
 
-### Isovistas: estudiar visibilidad
+### Cálculo de visibilidad
 
-Seleccione los observadores y su altura sobre la superficie, calcule y examine las zonas visibles y no visibles. La altura del observador puede representar una persona, un trípode, una torre o un valor personalizado.
+Seleccione uno o varios observadores, indique su altura sobre la superficie y calcule qué zonas son visibles desde ellos. Puede activar o desactivar cada observador y, en el visor 3D, mostrar solo las zonas visibles o no visibles y ajustar su opacidad.
 
-Puede calcular la visibilidad desde varios puntos a la vez y activar o desactivar cada observador en el resultado. Al mostrar varios observadores juntos, una celda se considera visible si es visible desde al menos uno de los seleccionados. En el visor 3D puede elegir un observador, mostrar solo las zonas visibles o no visibles y ajustar la opacidad; también puede iniciar un cálculo desde un punto elegido sobre el terreno.
-
-La visibilidad depende del modelo cargado. Un MDT no incorpora automáticamente árboles ni edificios; un MDS solo incorpora lo registrado en su superficie. El análisis no incluye refracción atmosférica ni reconstruye condiciones históricas.
-
-El cálculo compara la pendiente aparente de cada celda, `s = (z − (z₀ + h)) / d` (cotas `z` y `z₀`, altura del observador `h` y distancia horizontal `d` en metros; `s` es adimensional), con el horizonte máximo anterior. Este criterio de línea de visión por gradientes se describe también en el manual de [GRASS GIS r.viewshed](https://grass.osgeo.org/grass-stable/manuals/r.viewshed.html). ViaSpania toma la cota de la celda más próxima al observador y aproxima cada celda como un sector angular; el visor resume los bloques de celdas nativas mediante mayoría simple hasta un máximo de 500 celdas en el eje más largo. Es una estimación dependiente de la resolución y del muestreo, no una línea de visión exacta entre puntos. Tampoco corrige la curvatura terrestre.
+El resultado depende del modelo de elevación cargado y de su resolución. Árboles y edificios solo se tienen en cuenta si aparecen en ese modelo; la visibilidad calculada es una estimación del terreno, no una garantía de lo que se verá en la realidad.
 
 ### Curvas de nivel: leer las alturas
 
@@ -228,6 +218,17 @@ Un perfil de vehículo no incorpora por sí solo carreteras, firme ni permisos. 
 ### Conectividad
 
 La conectividad define las direcciones disponibles entre celdas: 4 permite movimientos ortogonales, 8 añade diagonales y 16 añade direcciones extendidas. Una mayor conectividad puede suavizar el efecto de la cuadrícula, a costa de más trabajo de cálculo. Manténgala constante al comparar perfiles si quiere aislar el efecto del perfil.
+
+### Multiplicador de dificultad del terreno
+
+Este multiplicador representa lo difícil que resulta avanzar por el tipo de terreno. Un valor de 1 deja el coste tal como lo calcula el perfil; un valor mayor lo aumenta y uno menor lo reduce. Por ejemplo, puede representar de forma aproximada un terreno más difícil o más fácil, pero no identifica por sí mismo el tipo de superficie: use datos de terreno disponibles y documentados para asignarlo. El efecto se aplica además del coste calculado por el perfil.
+
+### Alternativas subóptimas
+
+En los modos que ofrecen esta opción, active las alternativas antes de calcular. El rango 1 es el óptimo; los siguientes buscan trazados espacialmente diferentes. Revise el incremento de coste y el porcentaje compartido con la ruta óptima.
+
+La separación influye en cuánto se apartan los trazados. No son las k rutas más cortas exactas, ni todas tienen por qué ser útiles para el estudio. Los costes mostrados se evalúan sobre las condiciones originales. En Multirruta, cada rango corresponde al itinerario completo por la lista de paradas.
+
 
 ### Cómo revisar un resultado
 

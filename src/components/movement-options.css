@@ -13,6 +13,8 @@
 .movement-options .movement-profile-parameters-grid>label { min-width:0; }
 .movement-options .movement-parameter-card { display:grid;gap:6px;width:100%;min-width:0;justify-self:stretch;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius:6px;background:rgba(255,255,255,.025); }
 .movement-options .movement-parameter-card>b { color:#c5d0c9;font-size:10px;font-weight:700; }
+.movement-options .movement-parameter-card .terrain-factor-toggle>b { color:#c5d0c9;font-size:10px;font-weight:700; }
+.movement-options .movement-parameter-card .terrain-factor-toggle>.profile-help-trigger { margin-left:auto; }
 .movement-options .movement-parameter-card>b { text-align:left; }
 .movement-options .movement-parameter-card>label { grid-template-columns:minmax(0,1fr) 80px 32px;justify-items:stretch; }
 .movement-options .movement-parameter-card>label input { grid-column:2;justify-self:stretch;width:100%; }
@@ -29,6 +31,7 @@
 .movement-options .comparison-route-profiles input[type=checkbox]:focus-visible { outline:2px solid #d8ff55;outline-offset:2px; }
 
 .movement-profile-control{display:flex;align-items:center;gap:8px}.movement-profile-control>label{flex:1;min-width:0}.profile-help-trigger{flex:none;width:25px;height:25px;padding:0;border:1px solid #617067;border-radius:50%;color:#d8ff55;font-size:15px;font-weight:800}
+.terrain-factor-options{display:grid;gap:10px;padding-top:8px}.terrain-factor-options>label{display:grid;gap:5px}.terrain-factor-toggle{display:flex;align-items:center;gap:8px}.terrain-factor-toggle>.check{flex:1;min-width:0}
 
 .comparison-profile-selection .movement-profile-control>label{padding-bottom:0;border-bottom:0;font-weight:400}
 .comparison-profile-category{display:grid;gap:.35rem}.comparison-profile-category>b{padding-top:.45rem;color:#d8ff55;font-size:10px}.comparison-profile-category+.comparison-profile-category{margin-top:.35rem;border-top:1px solid rgba(255,255,255,.12)}

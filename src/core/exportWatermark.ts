@@ -1,9 +1,7 @@
-import {BUILD_INFO} from './buildInfo';
-
 export interface WatermarkLayout {x:number;y:number;width:number;height:number;padding:number;logoSize:number;fontSize:number}
 
 export function exportWatermarkLayout(width:number,height:number,sizeMultiplier=1):WatermarkLayout{
-  const shortest=Math.max(1,Math.min(width,height)),scale=Math.max(.55,Math.min(1.5,shortest/720))*sizeMultiplier,padding=Math.round(8*scale),logoSize=Math.round(28*scale),fontSize=Math.round(15*scale),watermarkWidth=Math.round(190*scale),watermarkHeight=logoSize+padding*2,margin=Math.round(12*scale);
+  const shortest=Math.max(1,Math.min(width,height)),scale=Math.max(.55,Math.min(1.5,shortest/720))*sizeMultiplier,padding=Math.round(8*scale),logoSize=Math.round(28*scale),fontSize=Math.round(15*scale),watermarkWidth=Math.round(140*scale),watermarkHeight=logoSize+padding*2,margin=Math.round(12*scale);
   return{x:Math.max(0,width-watermarkWidth-margin),y:Math.max(0,height-watermarkHeight-margin),width:Math.min(width,watermarkWidth),height:watermarkHeight,padding,logoSize,fontSize};
 }
 
@@ -16,7 +14,9 @@ export function drawViaSpaniaWatermark(context:CanvasRenderingContext2D,width:nu
   context.roundRect(layout.x,layout.y,layout.width,layout.height,radius);
   context.fill();
   if(outlineColor){context.strokeStyle=outlineColor;context.lineWidth=Math.max(1,layout.logoSize/28);context.lineJoin='round';context.stroke()}
-  const logoX=layout.x+layout.padding,logoY=layout.y+layout.padding,unit=layout.logoSize/200;
+  context.font=`700 ${layout.fontSize}px sans-serif`;
+  const labelWidth=context.measureText('ViaSpania').width,brandWidth=layout.logoSize+layout.padding+labelWidth;
+  const logoX=layout.x+(layout.width-brandWidth)/2,logoY=layout.y+layout.padding,unit=layout.logoSize/200;
   context.save();
   context.translate(logoX,logoY);
   context.scale(unit,unit);
@@ -31,9 +31,8 @@ export function drawViaSpaniaWatermark(context:CanvasRenderingContext2D,width:nu
   }
   context.restore();
   context.fillStyle='#f3f7f4';
-  context.font=`700 ${layout.fontSize}px sans-serif`;
   context.textAlign='left';
   context.textBaseline='middle';
-  context.fillText(`ViaSpania (${BUILD_INFO.version})`,logoX+layout.logoSize+layout.padding,layout.y+layout.height/2);
+  context.fillText('ViaSpania',logoX+layout.logoSize+layout.padding,layout.y+layout.height/2);
   context.restore();
 }

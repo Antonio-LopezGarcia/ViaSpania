@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "candidate": "ViaSpania 1.0.1 macOS ARM64",
+  "date": "2026-11-10",
+  "reviewType": "Revisión técnica de fuentes, notices e inventario binario; no es dictamen jurídico ni reproducción bit a bit.",
+  "runtime": {
+    "fileCount": 197,
+    "componentCount": 85,
+    "reviewedInventory": "src-tauri/resources/geospatial/compliance/NATIVE.json",
+    "notice": "Se comprobó el inventario de runtime y los avisos generados por compliance:check; la fuente seleccionada y sus licencias declaradas están enumeradas en las recetas conservadas."
+  },
+  "changesSincePreviousClosure": {
+    "changedMachOFiles": 8,
+    "changedComponents": [
+      {
+        "id": "native/brotli-1.2.1",
+        "version": "1.2.1",
+        "license": "MIT",
+        "sourceRequests": [
+          {
+            "url": "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz",
+            "integrity": "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f"
+          }
+        ],
+        "recipe": "src-tauri/resources/geospatial/compliance/provenance/brotli-1.2.1/brotli.rb",
+        "bundledObjects": [
+          {
+            "path": "lib/libbrotlicommon.1.dylib",
+            "sha256": "93eed14aa666590ae702272c356654944554f5495c56295ee08d234fe772a932",
+            "uuid": "590F161A-25B0-328F-9688-D054320FA38B"
+          },
+          {
+            "path": "lib/libbrotlidec.1.dylib",
+            "sha256": "524168050cfc36758aba60d7209df5098be6eff62d8fddd4a8398b7a21a30457",
+            "uuid": "E564C703-D2F2-3382-B8CF-D810955185E8"
+          },
+          {
+            "path": "lib/libbrotlienc.1.dylib",
+            "sha256": "79da37a82c2fb3f5167745dd464ca5027e57876c6c3d94724c680ee45272ce3c",
+            "uuid": "E437BB00-82CE-3BB9-AB31-E9DE08A3D764"
+          }
+        ]
+      },
+      {
+        "id": "native/freetype-2.15.0",
+        "version": "2.15.0",
+        "license": "FTL",
+        "sourceRequests": [
+          {
+            "url": "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz",
+            "integrity": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5"
+          }
+        ],
+        "recipe": "src-tauri/resources/geospatial/compliance/provenance/freetype-2.15.0/freetype.rb",
+        "bundledObjects": [
+          {
+            "path": "lib/libfreetype.6.dylib",
+            "sha256": "e705bde605519044b42c1f8fbac53b89c42c60f5ea2747c6f183d55533fd8c64",
+            "uuid": "7C5BD7E6-B521-3FF8-ADD2-A2CF338B0253"
+          }
+        ]
+      },
+      {
+        "id": "native/libpng-1.6.59",
+        "version": "1.6.59",
+        "license": "libpng-2.0",
+        "sourceRequests": [
+          {
+            "url": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz",
+            "integrity": "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
+          },
+          {
+            "url": "https://src.fedoraproject.org/rpms/libpng/raw/49e9a06ca115aaa911dd3419ee79c1870d1428fb/f/pngtest.png",
+            "integrity": "f925a657a5343cfb724414c01e87afd4d60b1f82a46edc0e11f016a126f84064"
+          }
+        ],
+        "recipe": "src-tauri/resources/geospatial/compliance/provenance/libpng-1.6.59/libpng.rb",
+        "bundledObjects": [
+          {
+            "path": "lib/libpng16.16.dylib",
+            "sha256": "094a7f42d63bdcf76ca4a0163c7c21d260d19f07359601268e73ea7414385873",
+            "uuid": "7477C063-3048-3006-B32F-6A0C0451FCE2"
+          }
+        ]
+      },
+      {
+        "id": "native/little-cms2-2.19.1",
+        "version": "2.19.1",
+        "license": "MIT",
+        "sourceRequests": [
+          {
+            "url": "https://downloads.sourceforge.net/project/lcms/lcms/2.19.1/lcms2-2.19.1.tar.gz",
+            "integrity": "bfc54f7bab59fbc921012014a8032e4cba4abd46db47d46b76416a8c0b2815c8"
+          }
+        ],
+        "recipe": "src-tauri/resources/geospatial/compliance/provenance/little-cms2-2.19.1/little-cms2.rb",
+        "bundledObjects": [
+          {
+            "path": "lib/liblcms2.2.dylib",
+            "sha256": "23d0d5e7dc005950aea86dcb0341f6084ae2f91610b4b7b06a48487c325fb737",
+            "uuid": "C82F20BF-AEC5-32FA-85DC-CA4EEFA06424"
+          }
+        ]
+      },
+      {
+        "id": "native/pcre2-10.49",
+        "version": "10.49",
+        "license": "BSD-3-Clause",
+        "sourceRequests": [
+          {
+            "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2",
+            "integrity": "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384"
+          }
+        ],
+        "recipe": "src-tauri/resources/geospatial/compliance/provenance/pcre2-10.49/pcre2.rb",
+        "bundledObjects": [
+          {
+            "path": "lib/libpcre2-8.0.dylib",
+            "sha256": "8647398c26ee32c064e296fc049ef28c1ad6c231df0354b4dd8d8feb88ad01b2",
+            "uuid": "62682F15-FA68-3F00-94FE-37639B916371"
+          }
+        ]
+      },
+      {
+        "id": "native/xz-5.8.4",
+        "version": "5.8.4",
+        "license": "0BSD AND GPL-2.0-or-later",
+        "sourceRequests": [
+          {
+            "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.gz",
+            "integrity": "0014c7886930454fe8bd4228665b51af55eeae560ea135c9c4cd33f55b2591d9"
+          }
+        ],
+        "recipe": "src-tauri/resources/geospatial/compliance/provenance/xz-5.8.4/xz.rb",
+        "bundledObjects": [
+          {
+            "path": "lib/liblzma.5.dylib",
+            "sha256": "9ff3eaa2e63ccbdab838583d08c47acb955ecfd84c22b8e770b3c78e7386486a",
+            "uuid": "C724575B-978E-3C90-8AF9-1C3A98CF6D15"
+          }
+        ]
+      }
+    ],
+    "additionalAuxiliarySource": "libpng incluye el archivo auxiliar de pruebas pngtest.png en la procedencia de la fuente; no es uno de los ocho dylibs.",
+    "sourceChecks": "Los hashes SHA-256 de las seis fuentes de fórmula y el auxiliar pngtest.png coinciden con los valores esperados conservados en las recetas/fuentes auxiliares. LC_UUID de cada uno de los ocho dylibs empaquetados coincide con el binario original de Cellar inspeccionado."
+  },
+  "packagingTransformation": "Los SHA-256 de dylibs empaquetados difieren de los originales porque el bundle reescribe install names/rpaths para el runtime relocatable. La coincidencia LC_UUID acredita identidad de los objetos Mach-O inspeccionados, pero no equivale a reconstrucción bit a bit desde fuente.",
+  "decision": "Los seis cambios están identificados por versión, licencia declarada y fuente con hash; sus avisos se incluyen en el expediente generado. Se acepta el alcance revisado para 1.0.1 y se reemplaza el snapshot de runtime revisado con los 197 archivos actuales. El cierre PB-2 previo de Kerberos y su cadena libgdal → libpq → Kerberos se conserva.",
+  "limitations": [
+    "Las licencias son las declaraciones de las recetas/fuentes incluidas y no una opinión legal independiente.",
+    "La verificación UUID/hash no prueba una compilación reproducible.",
+    "La revisión no certifica firma, notarización ni aceptación por Gatekeeper del DMG."
+  ]
+}

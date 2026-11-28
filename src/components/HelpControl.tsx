@@ -3,6 +3,8 @@ import manual from '../../docs/manual.md?raw';
 import manualEn from '../../docs/manual.en.md?raw';
 import manualIt from '../../docs/manual.it.md?raw';
 import {useLanguage,translateText} from '../core/i18n';
+import {ConnectivityDiagram,SuboptimalRoutesDiagram} from './CalculationHelp';
+import '../calculation-help.css';
 import '../exchange-export.css';
 import '../help.css';
 
@@ -48,10 +50,16 @@ export function HelpControl() {
         <div className="exchange-body help-body">{blocks.map((block, index) => {
           if (block.type === 'h1') return <h2 key={index}>{block.text}</h2>;
           if (block.type === 'h2') return <h3 key={index}>{block.text}</h3>;
-          if (block.type === 'h3') return <h4 key={index}>{block.text}</h4>;
+          if (block.type === 'h3') {
+            const heading=block.text??'';
+            const connectivity=['Conectividad','Connectivity','Connettività'].includes(heading);
+            const alternatives=['Alternativas subóptimas','Sub-optimal alternatives','Alternative subottimali'].includes(heading);
+            return <div key={index}><h4>{heading}</h4>{connectivity&&<div className="help-connectivity-diagrams">{([4,8,16] as const).map(count=><figure key={count}><figcaption>{count} {translateText('vecinos',language)}</figcaption><ConnectivityDiagram count={count}/></figure>)}</div>}{alternatives&&<SuboptimalRoutesDiagram/>}</div>;
+          }
           if (block.type === 'ol') return <ol key={index}>{block.items?.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}</ol>;
           if (block.type === 'ul') return <ul key={index}>{block.items?.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}</ul>;
-          return <p key={index}>{block.text}</p>;
+          if (block.type === 'p') return <p key={index}>{block.text}</p>;
+          return null;
         })}</div>
       </div>
     </section>}

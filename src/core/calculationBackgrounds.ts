@@ -3,7 +3,7 @@ import {BUILT_IN_MAP_SOURCES} from './mapSources';
 
 // Keep the comparison viewer's order and identifiers in every calculation viewer.
 export const calculationBackgrounds=[
- {id:'pnoa',source:'pnoa'}, {id:'copernicus-vhr-2021',source:'copernicus-vhr-2021'},
+ {id:'pnoa',source:'pnoa'}, {id:'copernicus-vhr-2021',source:'copernicus-vhr-2021'}, {id:'eox-s2cloudless-2016',source:'eox-s2cloudless-2016'}, {id:'esri-world-imagery',source:'esri-world-imagery'},
  {id:'ign-lidar',source:'ign-lidar'},
  {id:'osm',source:'osm'}, {id:'opentopomap',source:'opentopomap'}, {id:'topographic',source:'ign-topographic'},
  {id:'mtn50',source:'MTN50'}, {id:'mtn25',source:'MTN25'},
@@ -22,6 +22,6 @@ export function calculationMapProps(background:string,externalLayers:readonly Ex
  if(externalLayer)return {kind:'osm' as const,externalLayer};
  const source=calculationBackgrounds.find(item=>item.id===background)?.source??'pnoa';
  if(source==='osm'||source==='opentopomap'||source==='ign-topographic')return {kind:'osm' as const,navigationLayer:source};
- if(source==='pnoa'||source==='copernicus-vhr-2021')return {kind:'pnoa' as const,orthophotoLayer:source};
+ if(source==='pnoa'||source==='copernicus-vhr-2021'||source==='eox-s2cloudless-2016'||source==='esri-world-imagery')return {kind:'pnoa' as const,orthophotoLayer:source};
  return {kind:'historical' as const,historicalLayer:source};
 }

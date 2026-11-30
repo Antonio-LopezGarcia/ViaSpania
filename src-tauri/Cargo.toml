@@ -6,6 +6,9 @@ authors = ["Antonio López García, Universidad de Granada"]
 license = "GPL-3.0-only"
 edition = "2021"
 
+[features]
+diagnostic-devtools = ["tauri/devtools"]
+
 [lib]
 name = "viaspania_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]

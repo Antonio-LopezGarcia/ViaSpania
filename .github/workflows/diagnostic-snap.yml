@@ -1,0 +1,95 @@
+name: Build diagnostic ViaSpania snap
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic-snap:
+    name: Diagnostic Snap · ARM64
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 12.9.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@1.97.1
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential curl file libayatana-appindicator3-dev \
+            libssl-dev libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev \
+            patchelf pkg-config
+
+      - name: Set up GDAL and PROJ build environment
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          activate-environment: viaspania-diagnostic
+          miniforge-version: 25.3.1-0
+          channels: conda-forge
+          conda-remove-defaults: true
+
+      - name: Install GDAL and PROJ
+        shell: bash -el {0}
+        run: |
+          conda install -n viaspania-diagnostic -c conda-forge gdal=3.11.5 -y
+          prefix="$(conda run -n viaspania-diagnostic python -c 'import sys; print(sys.prefix)')"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+          echo "GDAL_DATA=$prefix/share/gdal" >> "$GITHUB_ENV"
+          echo "PROJ_DATA=$prefix/share/proj" >> "$GITHUB_ENV"
+
+      - name: Set up Python for the video converter
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare the video converter
+        run: |
+          pnpm video:prepare --network
+          pnpm video:check
+
+      - name: Build a release DEB with WebKit inspector enabled
+        run: >-
+          pnpm tauri build
+          --bundles deb
+          --features diagnostic-devtools
+          --config src-tauri/tauri.diagnostic.conf.json
+
+      - name: Stage the diagnostic DEB for Snapcraft
+        run: |
+          deb="$(find src-tauri/target/release/bundle/deb -maxdepth 1 -name '*.deb' -print -quit)"
+          test -n "$deb"
+          mkdir -p snap/diagnostic/stage
+          dpkg-deb --extract "$deb" snap/diagnostic/stage
+
+      - name: Build the diagnostic Snap
+        id: build
+        uses: canonical/action-build@v1
+        with:
+          path: snap/diagnostic
+
+      - name: Upload diagnostic Snap artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: viaspania-diagnostic-arm64-snap
+          path: ${{ steps.build.outputs.snap }}
+          if-no-files-found: error
+          retention-days: 7

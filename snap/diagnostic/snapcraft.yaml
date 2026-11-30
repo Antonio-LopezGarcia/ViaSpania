@@ -1,0 +1,40 @@
+name: viaspania-diagnostic
+base: core24
+version: '1.1.0'
+summary: ViaSpania diagnostic build with WebKit inspector
+description: |
+  Temporary diagnostic build of ViaSpania with the WebKit inspector enabled.
+  This package is not published to the Snap Store.
+grade: stable
+confinement: strict
+icon: stage/usr/share/icons/hicolor/512x512/apps/viaspania.png
+
+apps:
+  viaspania:
+    command: usr/bin/viaspania
+    desktop: usr/share/applications/ViaSpania.desktop
+    extensions: [gnome]
+    plugs:
+      - home
+      - network
+      - network-bind
+      - opengl
+      - wayland
+      - x11
+      - desktop
+      - desktop-legacy
+      - browser-support
+      - removable-media
+
+parts:
+  app:
+    plugin: dump
+    source: stage
+    stage-packages:
+      - libwebkit2gtk-4.1-0
+      - libgtk-3-0
+    stage:
+      - usr/bin/viaspania
+      - usr/lib/ViaSpania
+      - usr/share/applications/ViaSpania.desktop
+      - usr/share/icons/hicolor

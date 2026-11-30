@@ -36,18 +36,11 @@ jobs:
           name: viaspania-arm64-snap
           path: ${{ steps.build.outputs.snap }}
 
-      - name: Encode Snapcraft store credentials
-        env:
-          STORE_LOGIN: ${{ secrets.STORE_LOGIN }}
-        run: |
-          credentials="$(printf '%s' "$STORE_LOGIN" | base64 -w0)"
-          echo "::add-mask::$credentials"
-          printf 'SNAPCRAFT_STORE_CREDENTIALS=%s\n' "$credentials" >> "$GITHUB_ENV"
-
       - name: Publish to the stable channel
         if: ${{ env.STORE_LOGIN != '' }}
         uses: snapcore/action-publish@v1
         env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.STORE_LOGIN }}
           STORE_LOGIN: ${{ secrets.STORE_LOGIN }}
         with:
           snap: ${{ steps.build.outputs.snap }}

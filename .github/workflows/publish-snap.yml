@@ -1,0 +1,47 @@
+name: Build and publish ViaSpania snap
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snap:
+    # core24 snaps must be built on Ubuntu 24.04; use ARM64 to match the
+    # published ViaSpania Debian package and avoid cross-architecture binaries.
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Download the ARM64 release package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.1.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern '*arm64.deb' \
+            --dir "$RUNNER_TEMP"
+          mkdir stage
+          dpkg-deb --extract "$RUNNER_TEMP"/*arm64.deb stage
+
+      - name: Build snap
+        id: build
+        uses: snapcore/action-build@v1
+
+      - name: Upload snap artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: viaspania-arm64-snap
+          path: ${{ steps.build.outputs.snap }}
+
+      - name: Publish to the stable channel
+        if: ${{ env.STORE_LOGIN != '' }}
+        uses: snapcore/action-publish@v1
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.STORE_LOGIN }}
+          STORE_LOGIN: ${{ secrets.STORE_LOGIN }}
+        with:
+          snap: ${{ steps.build.outputs.snap }}
+          release: stable

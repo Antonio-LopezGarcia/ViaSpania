@@ -2,6 +2,9 @@ name: Build diagnostic ViaSpania snap
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/diagnostic-snap.yml
 
 permissions:
   contents: read
@@ -72,6 +75,14 @@ jobs:
           --bundles deb
           --features diagnostic-devtools
           --config src-tauri/tauri.diagnostic.conf.json
+
+      - name: Upload diagnostic DEB
+        uses: actions/upload-artifact@v4
+        with:
+          name: viaspania-diagnostic-arm64-deb
+          path: src-tauri/target/release/bundle/deb/*.deb
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Stage the diagnostic DEB for Snapcraft
         run: |

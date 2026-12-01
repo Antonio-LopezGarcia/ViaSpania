@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - .github/workflows/diagnostic-snap.yml
+      - snap/diagnostic/snapcraft.yaml
 
 permissions:
   contents: read

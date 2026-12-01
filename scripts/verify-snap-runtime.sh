@@ -25,7 +25,7 @@ if not app:
     raise SystemExit("No se encontró apps.viaspania en meta/snap.yaml")
 body = app.group(1)
 plugs = re.search(r"(?ms)^    plugs:\s*\n(.*?)(?=^    [^ \t][^\n]*:\s*(?:$|\s*#)|\Z)", body)
-if not plugs or not re.search(r"(?m)^      - network-status\s*(?:#.*)?$", plugs.group(1)):
+if not plugs or not re.search(r"(?m)^\s*(?:-\s*)?network-status(?:\s*:\s*.*)?\s*(?:#.*)?$", plugs.group(1)):
     raise SystemExit("El Snap generado no conecta network-status a apps.viaspania")
 environment = re.search(r"(?ms)^    environment:\s*\n(.*?)(?=^    [^ \t][^\n]*:\s*(?:$|\s*#)|\Z)", body)
 if not environment or not re.search(r"(?m)^      GIO_USE_PROXY_RESOLVER:\s*['\"]?gnome['\"]?\s*(?:#.*)?$", environment.group(1)):

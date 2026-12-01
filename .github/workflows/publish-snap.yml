@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   snap:
@@ -30,11 +30,26 @@ jobs:
         id: build
         uses: snapcore/action-build@v1
 
+      - name: Verify the generated Snap runtime metadata
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools
+          bash scripts/verify-snap-runtime.sh "${{ steps.build.outputs.snap }}"
+
       - name: Upload snap artifact
         uses: actions/upload-artifact@v4
         with:
           name: viaspania-arm64-snap
           path: ${{ steps.build.outputs.snap }}
+
+      - name: Replace the Snap asset on the 1.1.0 GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNAP_FILE: ${{ steps.build.outputs.snap }}
+        run: |
+          gh release upload v1.1.0 "$SNAP_FILE" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
 
       - name: Publish to the stable channel
         if: ${{ env.STORE_LOGIN != '' }}

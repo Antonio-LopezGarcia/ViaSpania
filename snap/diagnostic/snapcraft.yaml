@@ -14,6 +14,8 @@ apps:
     command: usr/bin/viaspania
     desktop: usr/share/applications/ViaSpania.desktop
     extensions: [gnome]
+    environment:
+      GIO_USE_PROXY_RESOLVER: gnome
     plugs:
       - home
       - network

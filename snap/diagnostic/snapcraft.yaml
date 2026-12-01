@@ -17,6 +17,7 @@ apps:
     plugs:
       - home
       - network
+      - network-status
       - network-bind
       - opengl
       - wayland

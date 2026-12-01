@@ -3916,6 +3916,13 @@ pub fn run() {
     tauri::Builder::default()
         .manage(video_export::VideoExports::default())
         .setup(|app| {
+            // Diagnostic-only: open WebKit Inspector on the main window so its
+            // console is immediately available while investigating blank maps.
+            #[cfg(feature = "diagnostic-devtools")]
+            if let Some(window) = app.get_webview_window("main") {
+                window.open_devtools();
+            }
+
             let geospatial = app.path().resource_dir()?.join("geospatial");
             let gdalinfo = if cfg!(windows) {
                 "gdalinfo.exe"

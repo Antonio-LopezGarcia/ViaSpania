@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/diagnostic-snap.yml
       - snap/diagnostic/snapcraft.yaml
+      - src-tauri/src/**
 
 permissions:
   contents: read
